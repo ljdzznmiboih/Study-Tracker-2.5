@@ -1,0 +1,3526 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Study Tracker" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Study Tracker — Dream. Study. Achieve.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #040b16;
+      --bg-card: rgba(11, 24, 42, 0.88);
+      --blue: #0ea5e9;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text-main: #f0f9ff;
+      --text-muted: #8fa6c2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 20% 0%, rgba(14, 165, 233, 0.22), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 5%, rgba(34, 197, 94, 0.16), transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(37, 99, 235, 0.12), transparent 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: var(--bg-card);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .status-good {
+      border-color: rgba(34, 197, 94, 0.45) !important;
+      box-shadow: 0 6px 24px rgba(14, 165, 233, 0.12), 0 0 0 1px rgba(34, 197, 94, 0.15) inset;
+    }
+    .status-good-bar {
+      background: linear-gradient(90deg, #0ea5e9 0%, #22c55e 65%, #4ade80 100%);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.45);
+    }
+
+    .status-warn {
+      border-color: rgba(239, 68, 68, 0.65) !important;
+      background: linear-gradient(135deg, rgba(69, 10, 10, 0.35), rgba(11, 24, 42, 0.92)) !important;
+      box-shadow: 0 6px 24px rgba(239, 68, 68, 0.18), 0 0 0 1px rgba(239, 68, 68, 0.25) inset;
+    }
+    .status-warn-bar {
+      background: linear-gradient(90deg, #dc2626 0%, #ef4444 70%, #f87171 100%);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+    }
+
+    .bar-anim { transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ring-anim { transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Smooth blend / fade scroll container for Hero Subject List */
+    .blend-scroll {
+      overflow-y: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-top: 4px;
+      padding-bottom: 18px;
+      -webkit-mask-image: linear-gradient(to bottom, black 0%, black 76%, transparent 100%);
+      mask-image: linear-gradient(to bottom, black 0%, black 76%, transparent 100%);
+    }
+    .blend-scroll::-webkit-scrollbar { display: none; }
+    .blend-scroll.scrolled-mid {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 16%, black 78%, transparent 100%);
+    }
+    .blend-scroll.scrolled-end {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+    }
+    .blend-scroll.no-overflow {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 50%, #10b981 100%);
+      color: #ffffff;
+      font-weight: 700;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-gradient:hover {
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #e0f2fe;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-outline:hover {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    /* Accordion smooth expand */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .accordion-item.open .accordion-content { grid-template-rows: 1fr; }
+    .accordion-inner { overflow: hidden; }
+    .accordion-arrow { transition: transform 0.26s ease; }
+    .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+
+    /* Custom Checkbox */
+    .topic-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.8px solid rgba(143, 166, 194, 0.6);
+      background: rgba(4, 11, 22, 0.85);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .topic-cb:hover { border-color: #38bdf8; }
+    .topic-cb.cb-good:checked {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      border-color: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+    }
+    .topic-cb.cb-warn:checked {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      border-color: #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+    }
+    .topic-cb:checked::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2.4px 2.4px 0;
+      transform: rotate(45deg);
+      margin-top: -2px;
+    }
+
+    .nav-btn { transition: all 0.18s ease; white-space: nowrap; }
+    .nav-btn.active {
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .pill-btn.active {
+      background: linear-gradient(90deg, #0284c7, #0ea5e9);
+      color: #fff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.35);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(4, 11, 22, 0.7); }
+    ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 9999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+    @media (min-width: 768px) { .toast { bottom: 24px; } }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.22s ease forwards; }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+    }
+    .bell-pulse { animation: pulseRing 2s infinite; }
+
+    /* Material-You Pill Switch (inspired by attached Clock screenshot, blue-green theme) */
+    .m3-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 56px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2px solid rgba(143, 166, 194, 0.55);
+      background: rgba(15, 29, 48, 0.85);
+      cursor: pointer;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .m3-switch-knob {
+      position: absolute;
+      left: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #8fa6c2;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .m3-switch[aria-checked="true"] {
+      border-color: transparent;
+      background: linear-gradient(90deg, #0ea5e9 0%, #22c55e 100%);
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.45);
+    }
+    .m3-switch[aria-checked="true"] .m3-switch-knob {
+      left: 27px;
+      width: 24px;
+      height: 24px;
+      background: #041322;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* TRUE iOS 26 Dark Liquid Glass (Deep Dark Background + Bright Optical Glass Lenses) */
+    body.liquid-glass {
+      background-color: #010308 !important;
+      background-image:
+        radial-gradient(ellipse 56% 38% at 14% 12%, rgba(2, 132, 199, 0.06), transparent 58%),
+        radial-gradient(ellipse 48% 34% at 88% 18%, rgba(5, 150, 105, 0.05), transparent 58%),
+        radial-gradient(ellipse 52% 38% at 50% 54%, rgba(59, 130, 246, 0.04), transparent 62%),
+        radial-gradient(ellipse 48% 34% at 16% 84%, rgba(6, 182, 212, 0.05), transparent 58%),
+        radial-gradient(ellipse 48% 34% at 84% 88%, rgba(79, 70, 229, 0.05), transparent 58%) !important;
+      background-attachment: fixed !important;
+    }
+    body.liquid-glass::before,
+    body.liquid-glass::after {
+      content: "";
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: -1;
+      filter: blur(52px);
+      opacity: 0.05;
+    }
+    body.liquid-glass::before {
+      width: 280px;
+      height: 280px;
+      top: 14%;
+      left: -60px;
+      background: radial-gradient(circle, #0284c7 0%, #1d4ed8 68%, transparent 100%);
+    }
+    body.liquid-glass::after {
+      width: 300px;
+      height: 300px;
+      bottom: 10%;
+      right: -70px;
+      background: radial-gradient(circle, #059669 0%, #4f46e5 68%, transparent 100%);
+    }
+
+    /* Transparent glass cards boosted with optical brightness & crisp rim highlight */
+    body.liquid-glass .glass {
+      position: relative;
+      border-radius: 26px !important;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.105) 0%, rgba(255, 255, 255, 0.045) 40%, rgba(255, 255, 255, 0.03) 100%) !important;
+      backdrop-filter: blur(7px) saturate(175%) brightness(1.5) !important;
+      -webkit-backdrop-filter: blur(7px) saturate(175%) brightness(1.5) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow:
+        0 18px 40px -12px rgba(0, 0, 0, 0.78),
+        inset 0 0.6px 0 rgba(255, 255, 255, 0.36),
+        inset 0.5px 0 0 rgba(255, 255, 255, 0.12),
+        inset -0.5px 0 0 rgba(125, 211, 252, 0.12),
+        inset 0 -0.5px 0 rgba(134, 239, 172, 0.12) !important;
+    }
+    body.liquid-glass header.glass {
+      border-radius: 9999px !important;
+    }
+
+    /* Status Cards: crisp luminous edges over the ultra-dark background */
+    body.liquid-glass .status-good {
+      border-width: 0.5px !important;
+      border-color: rgba(110, 231, 183, 0.32) !important;
+      box-shadow:
+        0 16px 38px -12px rgba(0, 0, 0, 0.76),
+        inset 0 1.2px 0 rgba(255, 255, 255, 0.38),
+        inset -0.5px 0 0 rgba(125, 211, 252, 0.12),
+        inset 0 -1px 10px rgba(34, 197, 94, 0.12) !important;
+    }
+    body.liquid-glass .status-warn {
+      background: linear-gradient(155deg, rgba(248, 113, 113, 0.13) 0%, rgba(255, 255, 255, 0.045) 45%, rgba(69, 10, 10, 0.14) 100%) !important;
+      border-width: 0.5px !important;
+      border-color: rgba(252, 165, 165, 0.38) !important;
+      box-shadow:
+        0 16px 38px -12px rgba(239, 68, 68, 0.16),
+        inset 0 1.2px 0 rgba(255, 255, 255, 0.36),
+        inset -1px 0 0 rgba(252, 165, 165, 0.16),
+        inset 0 -1px 10px rgba(239, 68, 68, 0.14) !important;
+    }
+
+    /* Bright clear glass inputs & selects */
+    body.liquid-glass input:not([type="checkbox"]):not([type="file"]),
+    body.liquid-glass select,
+    body.liquid-glass textarea {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.15) !important;
+      border-radius: 16px !important;
+      color: #ffffff !important;
+      backdrop-filter: blur(5px) brightness(1.18) !important;
+      -webkit-backdrop-filter: blur(5px) brightness(1.18) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    }
+    body.liquid-glass input::placeholder,
+    body.liquid-glass textarea::placeholder {
+      color: rgba(226, 232, 240, 0.62) !important;
+    }
+
+    /* Brighter clear nested sub-cards */
+    body.liquid-glass [class*="bg-[#040b16]"],
+    body.liquid-glass [class*="bg-[#07162a]"],
+    body.liquid-glass [class*="bg-[#071528]"],
+    body.liquid-glass [class*="bg-[#071222]"],
+    body.liquid-glass [class*="bg-[#040d1b]"] {
+      background: rgba(255, 255, 255, 0.055) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      backdrop-filter: blur(5px) brightness(1.16) !important;
+      -webkit-backdrop-filter: blur(5px) brightness(1.16) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+    }
+
+    /* Luminous Glass Pill Buttons */
+    body.liquid-glass .btn-outline {
+      border-radius: 9999px !important;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+      backdrop-filter: blur(6px) brightness(1.22) !important;
+      -webkit-backdrop-filter: blur(6px) brightness(1.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+      color: #ffffff !important;
+    }
+    body.liquid-glass .btn-gradient {
+      border-radius: 9999px !important;
+      box-shadow:
+        0 6px 20px rgba(14, 165, 233, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+    }
+
+    body.liquid-glass .text-\[\#8fa6c2\] {
+      color: rgba(226, 236, 248, 0.78) !important;
+    }
+
+    /* Frosted Slide-out Drawer */
+    body.liquid-glass #navDrawer {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.1) 0%, rgba(10, 22, 42, 0.54) 100%) !important;
+      backdrop-filter: blur(10px) saturate(175%) brightness(1.24) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(175%) brightness(1.24) !important;
+      border-right: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.18), 18px 0 46px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    /* Glass Pill Toast */
+    body.liquid-glass .toast {
+      border-radius: 9999px !important;
+      background: rgba(16, 36, 66, 0.52) !important;
+      backdrop-filter: blur(8px) saturate(175%) brightness(1.22) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(175%) brightness(1.22) !important;
+      border: 0.5px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+    }
+  </style>
+</head>
+<body class="antialiased pb-20 md:pb-12">
+  <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 space-y-4">
+
+    <!-- Top Brand & Navigation Bar -->
+    <header class="glass rounded-2xl px-3.5 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 3-Bar Hamburger Menu Button (Mobile) -->
+        <button id="openDrawerBtn" type="button" class="md:hidden btn-outline p-2 rounded-xl shrink-0" aria-label="মেনু খুলুন" title="মেনু">
+          <svg class="w-5 h-5 text-[#e0f2fe]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <img src="./icon-192.png" alt="Study Tracker" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover shrink-0 shadow-[0_0_16px_rgba(14,165,233,0.45)]" />
+        <div>
+          <h1 id="headerBrandTitle" class="text-base sm:text-xl font-bold text-white leading-tight tracking-tight">Study Tracker</h1>
+          <p class="text-[10px] sm:text-xs text-[#7dd3fc] italic">Dream. Study. Achieve.</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs (All screens: clean row below brand on mobile so Netlify badge never covers Settings!) -->
+      <nav class="hidden md:flex items-center gap-1.5">
+        <button type="button" data-view="home" class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-semibold text-[#8fa6c2] hover:text-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>হোম</span>
+        </button>
+        <button type="button" data-view="plan" class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-semibold text-[#8fa6c2] hover:text-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 14 2 2 4-4"/></svg>
+          <span>পরিকল্পনা</span>
+        </button>
+        <button type="button" data-view="analytics" class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-semibold text-[#8fa6c2] hover:text-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>অ্যানালিটিক্স</span>
+        </button>
+        <button type="button" data-view="timer" class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-semibold text-[#8fa6c2] hover:text-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          <span>টাইমার</span>
+        </button>
+        <button type="button" data-view="exams" class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-semibold text-[#8fa6c2] hover:text-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>পরীক্ষা</span>
+        </button>
+        <button type="button" data-view="settings" class="nav-btn px-3.5 py-2 rounded-xl border border-transparent text-sm font-semibold text-[#8fa6c2] hover:text-white flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>সেটিংস</span>
+        </button>
+      </nav>
+
+      <!-- Header Right Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="openReminderBellBtn" type="button" class="relative btn-outline p-2 rounded-xl" title="রিমাইন্ডার ও নোটিফিকেশন">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#7dd3fc]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="bellBadge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#ef4444] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button id="openAddSubjectBtn" class="btn-gradient px-3 py-2 rounded-xl text-xs sm:text-sm flex items-center gap-1">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>নতুন বিষয়</span>
+        </button>
+        <button id="toggleDigitsBtn" class="btn-outline px-2.5 py-2 rounded-xl text-xs font-semibold">বাংলা</button>
+      </div>
+    </header>
+
+    <!-- Active Reminder Alert Banner -->
+    <div id="alarmBanner" class="hidden glass rounded-2xl p-4 border-[#38bdf8] bg-[#0c2748]/95 flex items-center justify-between gap-3 animate-pop bell-pulse">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#0ea5e9]/25 border border-[#38bdf8]/50 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-[#38bdf8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-[#7dd3fc]">⏰ পড়ার রিমাইন্ডার!</div>
+          <div id="alarmBannerText" class="text-sm sm:text-base font-bold text-white truncate"></div>
+        </div>
+      </div>
+      <button id="dismissAlarmBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#ef4444] text-white shrink-0">বন্ধ করুন</button>
+    </div>
+
+    <!-- Preview Storage Warning (only shown when localStorage is blocked, e.g. content://) -->
+    <div id="storageWarningBanner" class="hidden rounded-xl bg-[#451a03]/70 border border-[#f59e0b]/45 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-[#fde68a]">
+      <span>⚠️ প্রিভিউ মোডে অটো-সেভ বন্ধ থাকে। ডেটা রাখতে <strong>ব্যাকআপ সেভ</strong> করো অথবা Netlify-তে হোস্ট করো।</span>
+      <button type="button" id="bannerExportBtn" class="px-2.5 py-1 rounded-lg bg-[#f59e0b]/25 border border-[#f59e0b]/50 font-bold shrink-0">ব্যাকআপ</button>
+    </div>
+
+    <!-- Dynamic View Container -->
+    <main id="viewContainer" class="space-y-4 sm:space-y-5"></main>
+  </div>
+
+
+
+  <!-- Slide-out Navigation Drawer (Mobile 3-Bar Menu) -->
+  <div id="navDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm transition-opacity"></div>
+  <aside id="navDrawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 max-w-[82vw] -translate-x-full transition-transform duration-300 ease-out bg-[#071528]/95 backdrop-blur-xl border-r border-[#38bdf8]/25 p-5 flex flex-col justify-between shadow-2xl">
+    <div class="space-y-5">
+      <div class="flex items-center justify-between pb-4 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <img src="./icon-192.png" alt="Study Tracker" class="w-9 h-9 rounded-xl object-cover shrink-0" />
+          <div>
+            <div id="drawerBrandTitle" class="text-sm font-bold text-white leading-tight">Study Tracker</div>
+            <div class="text-[10px] text-[#7dd3fc] italic">Dream. Study. Achieve.</div>
+          </div>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="text-[#8fa6c2] hover:text-white p-1.5 rounded-lg" aria-label="মেনু বন্ধ করুন">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <button type="button" data-view="home" data-drawer-link class="nav-btn w-full text-left px-3.5 py-3 rounded-xl border border-transparent text-sm font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>হোম</span>
+        </button>
+        <button type="button" data-view="plan" data-drawer-link class="nav-btn w-full text-left px-3.5 py-3 rounded-xl border border-transparent text-sm font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="m9 14 2 2 4-4"/></svg>
+          <span>পরিকল্পনা</span>
+        </button>
+        <button type="button" data-view="analytics" data-drawer-link class="nav-btn w-full text-left px-3.5 py-3 rounded-xl border border-transparent text-sm font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>অ্যানালিটিক্স</span>
+        </button>
+        <button type="button" data-view="timer" data-drawer-link class="nav-btn w-full text-left px-3.5 py-3 rounded-xl border border-transparent text-sm font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+          <span>টাইমার</span>
+        </button>
+        <button type="button" data-view="exams" data-drawer-link class="nav-btn w-full text-left px-3.5 py-3 rounded-xl border border-transparent text-sm font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>পরীক্ষা (MCQ)</span>
+        </button>
+        <button type="button" data-view="settings" data-drawer-link class="nav-btn w-full text-left px-3.5 py-3 rounded-xl border border-transparent text-sm font-semibold text-[#cbd5e1] hover:text-white flex items-center gap-3">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>সেটিংস</span>
+        </button>
+
+        <div class="pt-3 mt-3 border-t border-white/10">
+          <button id="drawerReminderBtn" type="button" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#7dd3fc] hover:bg-[#0ea5e9]/15 flex items-center gap-3 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>রিমাইন্ডার</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-[11px] text-[#8fa6c2] pt-4 border-t border-white/10">
+      মেনু থেকে যেকোনো পেজে যাও — সব ডেটা স্বয়ংক্রিয়ভাবে সংরক্ষিত থাকে।
+    </div>
+  </aside>
+
+  <!-- Add Subject Modal -->
+  <div id="addSubjectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop border-[#38bdf8]/40">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">নতুন বিষয় যোগ করুন</h3>
+        <button data-close-modal="addSubjectModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addSubjectForm" class="space-y-4">
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="newSubName">বিষয়ের নাম</label>
+          <input id="newSubName" type="text" required placeholder="যেমন: ইংরেজি" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="newSubChapter">প্রথম অধ্যায়ের নাম (ঐচ্ছিক)</label>
+          <input id="newSubChapter" type="text" placeholder="যেমন: অধ্যায় ১: Grammar" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5">আইকন বেছে নিন</label>
+          <div id="iconPicker" class="grid grid-cols-5 gap-2"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="addSubjectModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+          <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">যোগ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Chapter Modal -->
+  <div id="addChapterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop border-[#38bdf8]/40">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">নতুন অধ্যায় যোগ করুন</h3>
+        <button data-close-modal="addChapterModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addChapterForm" class="space-y-4">
+        <input id="targetSubId" type="hidden" />
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="newChName">অধ্যায়ের নাম</label>
+          <input id="newChName" type="text" required placeholder="যেমন: অধ্যায় ৩: নিউটনিয়ান বলবিদ্যা" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="newChTopics">টপিকসমূহ (প্রতি লাইনে একটি করে)</label>
+          <textarea id="newChTopics" rows="4" placeholder="নিউটনের প্রথম সূত্র&#10;ভরবেগের সংরক্ষণ&#10;কেন্দ্রমুখী বল" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8] resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="addChapterModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+          <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">অধ্যায় যুক্ত করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="addTaskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop border-[#38bdf8]/40">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">নতুন টাস্ক যোগ করুন</h3>
+        <button data-close-modal="addTaskModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addTaskForm" class="space-y-4">
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="taskSubjectSelect">বিষয়</label>
+          <select id="taskSubjectSelect" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]"></select>
+        </div>
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="taskTitleInput">টাস্কের নাম</label>
+          <input id="taskTitleInput" type="text" required placeholder="যেমন: অধ্যায় ৪ রিভিশন" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm text-[#cbd5e1] mb-1.5" for="taskHoursInput">সময় (ঘণ্টা)</label>
+            <input id="taskHoursInput" type="number" step="0.5" min="0.5" max="12" value="1" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+          <div>
+            <label class="block text-sm text-[#cbd5e1] mb-1.5" for="taskScopeSelect">সময়সীমা</label>
+            <select id="taskScopeSelect" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]">
+              <option value="today">আজ</option>
+              <option value="week">এই সপ্তাহ</option>
+              <option value="month">এই মাস</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5">গুরুত্ব (Priority)</label>
+          <div id="priorityPicker" class="grid grid-cols-3 gap-2">
+            <button type="button" data-priority="low" class="py-2 rounded-xl border border-[#38bdf8]/25 text-xs font-semibold text-[#cbd5e1]">কম</button>
+            <button type="button" data-priority="medium" class="py-2 rounded-xl border border-[#38bdf8] bg-[#0ea5e9]/25 text-xs font-semibold text-white">মাঝারি</button>
+            <button type="button" data-priority="high" class="py-2 rounded-xl border border-[#38bdf8]/25 text-xs font-semibold text-[#cbd5e1]">বেশি</button>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="addTaskModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+          <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">টাস্ক যোগ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reminder Modal -->
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop border-[#38bdf8]/40 max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">⏰ পড়ার রিমাইন্ডার</h3>
+        <button data-close-modal="reminderModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Notification permission status -->
+      <div class="rounded-xl bg-[#040b16]/85 border border-[#38bdf8]/25 p-3 flex items-center justify-between gap-2">
+        <div class="text-xs text-[#cbd5e1]">
+          <div class="font-semibold text-white">ব্রাউজার নোটিফিকেশন</div>
+          <div id="notifStatusText" class="text-[#8fa6c2]">অনুমতি চাওয়া হয়নি</div>
+        </div>
+        <button type="button" id="requestNotifBtn" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">চালু করুন</button>
+      </div>
+
+      <!-- Add Reminder Form -->
+      <form id="addReminderForm" class="space-y-3 border-b border-white/10 pb-4">
+        <div>
+          <label class="block text-xs text-[#cbd5e1] mb-1" for="remTitleInput">রিমাইন্ডারের নাম</label>
+          <input id="remTitleInput" type="text" required placeholder="যেমন: জীববিজ্ঞান অধ্যায় ১ পড়া" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-sm text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs text-[#cbd5e1] mb-1" for="remDateInput">তারিখ</label>
+            <input id="remDateInput" type="date" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#cbd5e1] mb-1" for="remTimeInput">সময়</label>
+            <input id="remTimeInput" type="time" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#38bdf8]" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-[#cbd5e1] cursor-pointer">
+          <input id="remRepeatDaily" type="checkbox" class="topic-cb cb-good" />
+          <span>প্রতিদিন একই সময়ে মনে করিয়ে দাও</span>
+        </label>
+        <button type="submit" class="w-full btn-gradient py-2.5 rounded-xl text-sm">+ রিমাইন্ডার সেট করুন</button>
+      </form>
+
+      <!-- Existing Reminders List -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#8fa6c2]">সেট করা রিমাইন্ডারসমূহ</span>
+          <button type="button" id="testChimeBtn" class="text-[11px] text-[#38bdf8] hover:underline">শব্দ টেস্ট করুন</button>
+        </div>
+        <div id="reminderList" class="space-y-2"></div>
+      </div>
+
+      <p class="text-[11px] text-[#8fa6c2] leading-relaxed">
+        টিপস: ফোন লক থাকলেও বা অ্যাপ বন্ধ থাকলেও নোটিফিকেশন পেতে প্রতিটি রিমাইন্ডারের পাশের <strong>ক্যালেন্ডার (.ics)</strong> বাটনে ক্লিক করে ফোনের ক্যালেন্ডারে সেভ করে নিতে পারো।
+      </p>
+    </div>
+  </div>
+
+  <!-- Edit Streak Modal -->
+  <div id="editStreakModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-sm p-5 sm:p-6 animate-pop border-[#38bdf8]/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">স্ট্রিক এডিট / রিসেট</h3>
+        <button data-close-modal="editStreakModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="editStreakForm" class="space-y-4">
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="editStreakInput">বর্তমান ধারাবাহিকতা (দিন)</label>
+          <input id="editStreakInput" type="number" min="0" max="9999" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="resetStreakZeroBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ef4444]/15 border border-[#ef4444]/40 text-[#fca5a5] hover:bg-[#ef4444] hover:text-white transition">০-তে রিসেট</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="editStreakModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+            <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">সেভ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Today's Target Modal -->
+  <div id="editTargetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-sm p-5 sm:p-6 animate-pop border-[#38bdf8]/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">আজকের লক্ষ্য এডিট</h3>
+        <button data-close-modal="editTargetModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="editTargetForm" class="space-y-4">
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="editGoalHoursInput">দৈনিক লক্ষ্য (ঘণ্টা)</label>
+          <input id="editGoalHoursInput" type="number" step="0.5" min="0.5" max="24" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]" />
+        </div>
+        <div>
+          <label class="block text-sm text-[#cbd5e1] mb-1.5" for="editTodayDoneInput">আজকে অতিরিক্ত পড়া (ঘণ্টা)</label>
+          <input id="editTodayDoneInput" type="number" step="0.5" min="0" max="24" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]" />
+          <p class="text-[11px] text-[#8fa6c2] mt-1">টাস্ক টিক দিলে ঘণ্টা স্বয়ংক্রিয়ভাবে যোগ হবে।</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="resetTodayHoursBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ef4444]/15 border border-[#ef4444]/40 text-[#fca5a5] hover:bg-[#ef4444] hover:text-white transition">আজকেরটা ০ করুন</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="editTargetModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+            <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">সেভ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Rename / Edit Item Modal -->
+  <div id="editItemModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-sm p-5 sm:p-6 animate-pop border-[#38bdf8]/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="editItemTitle" class="text-lg font-bold text-white">নাম পরিবর্তন করুন</h3>
+        <button data-close-modal="editItemModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="editItemForm" class="space-y-4">
+        <input id="editItemInput" type="text" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2.5 text-white focus:outline-none focus:border-[#38bdf8]" />
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="editItemModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+          <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">সেভ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notes Editor Modal (for Subjects, Chapters & Topics) -->
+  <div id="notesModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop border-[#38bdf8]/45 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#7dd3fc] uppercase tracking-wide">
+            <span>📝 নোটস</span>
+            <span id="notesTargetType" class="px-1.5 py-0.5 rounded bg-[#0ea5e9]/15 border border-[#38bdf8]/35"></span>
+          </div>
+          <h3 id="notesTargetTitle" class="text-base sm:text-lg font-bold text-white mt-1 truncate"></h3>
+        </div>
+        <button data-close-modal="notesModal" class="text-[#8fa6c2] hover:text-white p-1 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="notesForm" class="space-y-3.5">
+        <textarea id="notesTextarea" rows="6" placeholder="এখানে গুরুত্বপূর্ণ সূত্র, টিপস, লিংক বা নোটস লিখে রাখো..." class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/35 px-3.5 py-3 text-sm text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8] resize-y leading-relaxed"></textarea>
+
+        <!-- Image Upload & Preview -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[#8fa6c2]">ছবি সংযুক্ত করুন</span>
+            <label class="cursor-pointer btn-outline px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#38bdf8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span>+ ছবি যোগ করুন</span>
+              <input id="noteImageInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="noteImagesGrid" class="hidden grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="clearNoteBtn" class="px-3 py-2 rounded-xl text-xs font-semibold text-[#fca5a5] hover:bg-[#ef4444]/15 border border-transparent hover:border-[#ef4444]/35 transition">সব মুছুন</button>
+          <div class="flex gap-2">
+            <button type="button" data-close-modal="notesModal" class="btn-outline px-4 py-2 rounded-xl text-sm">বাতিল</button>
+            <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-sm">সেভ করুন</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-size Image Preview Modal -->
+  <div id="imgLightboxModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+    <button data-close-modal="imgLightboxModal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 text-white hover:bg-white/25 flex items-center justify-center text-xl">×</button>
+    <img id="imgLightboxSrc" src="" alt="Full preview" class="max-w-full max-h-[88vh] rounded-xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- Add Custom MCQ Modal -->
+  <div id="addMcqModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-md p-5 sm:p-6 animate-pop border-[#38bdf8]/45 max-h-[90vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">নতুন MCQ প্রশ্ন যোগ করুন</h3>
+        <button data-close-modal="addMcqModal" class="text-[#8fa6c2] hover:text-white p-1">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="addMcqForm" class="space-y-3">
+        <select id="mcqSubSel" required class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs text-white"></select>
+        <input id="mcqQInput" type="text" required placeholder="প্রশ্ন লিখুন..." class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#38bdf8]" />
+        <input id="mcqOpt0" type="text" required placeholder="অপশন ক" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/25 px-3 py-1.5 text-xs text-white" />
+        <input id="mcqOpt1" type="text" required placeholder="অপশন খ" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/25 px-3 py-1.5 text-xs text-white" />
+        <input id="mcqOpt2" type="text" required placeholder="অপশন গ" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/25 px-3 py-1.5 text-xs text-white" />
+        <input id="mcqOpt3" type="text" required placeholder="অপশন ঘ" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/25 px-3 py-1.5 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="mcqAnsSel" class="rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs text-white">
+            <option value="0">সঠিক: ক</option><option value="1">সঠিক: খ</option><option value="2">সঠিক: গ</option><option value="3">সঠিক: ঘ</option>
+          </select>
+          <input id="mcqExpInput" type="text" placeholder="ব্যাখ্যা (ঐচ্ছিক)" class="rounded-xl bg-[#040b16] border border-[#38bdf8]/25 px-3 py-1.5 text-xs text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="addMcqModal" class="btn-outline px-4 py-2 rounded-xl text-xs">বাতিল</button>
+          <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-xs">প্রশ্ন সেভ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass rounded-2xl w-full max-w-sm p-5 sm:p-6 animate-pop border-[#38bdf8]/40">
+      <h3 id="confirmTitle" class="text-lg font-bold text-white mb-2">নিশ্চিত করুন</h3>
+      <p id="confirmMessage" class="text-sm text-[#cbd5e1] mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="confirmModal" class="btn-outline px-4 py-2 rounded-xl text-sm">না</button>
+        <button id="confirmOkBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#ef4444] text-white hover:bg-[#dc2626] transition">হ্যাঁ, নিশ্চিত</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Backup Restore -->
+  <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+
+  <!-- Toast -->
+  <div id="toast" class="toast px-4 py-2.5 rounded-xl bg-[#0b233d] border border-[#38bdf8]/50 text-sm text-[#e0f2fe] shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'shafin_study_tracker_v4';
+    const IDB_NAME = 'shafin_study_db';
+    const IDB_STORE = 'app_state';
+    const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+    const ICONS = {
+      atom: '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="1.5" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>',
+      flask: '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.6 18.6A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.4L14 9.31V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>',
+      leaf: '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+      sigma: '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg>',
+      book: '<svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+    };
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_STATE = {
+      appName: 'Study Tracker',
+      developer: {
+        name: 'Saiyed As Shafin',
+        role: 'HSC student of Noubahini / Navy College Dhaka',
+        bio: 'Dream. Study. Achieve.',
+        photo: './developer.jpg',
+        socials: {
+          facebook: 'https://www.facebook.com/share/1A36mtZa7B/',
+          instagram: 'https://www.instagram.com/_me_shafin_?dmpr=MW03NXo5b3h5bTUyeA==',
+          whatsapp: 'https://wa.me/S_A_Shafin?s=t',
+          youtube: '',
+          github: '',
+          telegram: 'https://t.me/S_A_Shafin',
+          email: ''
+        }
+      },
+      userName: 'Student',
+      view: 'home',
+      planScope: 'today',
+      selectedSubjectId: 'all',
+      useBengaliDigits: true,
+      streak: 0,
+      lastStudyDate: '',
+      dailyGoalHours: 6,
+      studyTodayOffset: 0,
+      expandedChapters: {},
+      soundEnabled: true,
+      liquidGlass: false,
+      geminiApiKey: '',
+      aiReportText: '',
+      examHistory: [],
+      mcqBank: [
+        { id: 'q1', subjectId: 'phy', chapterId: 'phy_c1', topicId: 'p1_1', q: 'নিচের কোনটি ভেক্টর রাশি?', opts: ['দৈর্ঘ্য', 'তাপমাত্রা', 'সরণ', 'সময়'], ans: 2, exp: 'সরণের মান ও দিক উভয়ই থাকে, তাই এটি ভেক্টর রাশি।' },
+        { id: 'q2', subjectId: 'phy', chapterId: 'phy_c1', topicId: 'p1_5', q: 'দুটি সমান মানের ভেক্টরের মধ্যবর্তী কোণ ১২০° হলে লব্ধির মান কত?', opts: ['শূন্য', 'একটি ভেক্টরের মানের সমান', 'দ্বিগুণ', 'অর্ধেক'], ans: 1, exp: 'R = √(P² + P² + 2P²cos120°) = √(2P² − P²) = P।' },
+        { id: 'q3', subjectId: 'phy', chapterId: 'phy_c1', topicId: 'p1_8', q: 'দুটি ভেক্টরের ডট গুণন শূন্য হলে তাদের মধ্যবর্তী কোণ কত?', opts: ['০°', '৪৫°', '৯০°', '১৮০°'], ans: 2, exp: 'A·B = AB cosθ = 0 ⇒ cosθ = 0 ⇒ θ = 90°।' },
+        { id: 'q4', subjectId: 'phy', chapterId: 'phy_c2', topicId: 'p2_5', q: 'বেগ-সময় লেখচিত্রের ঢাল কী নির্দেশ করে?', opts: ['দূরত্ব', 'ত্বরণ', 'সরণ', 'বল'], ans: 1, exp: 'a = dv/dt, অর্থাৎ বেগ-সময় লেখের ঢাল ত্বরণ নির্দেশ করে।' },
+        { id: 'q5', subjectId: 'chem', chapterId: 'chem_c1', topicId: 'c1_2', q: 'প্রধান কোয়ান্টাম সংখ্যা n = 3 হলে মোট অরবিটাল সংখ্যা কত?', opts: ['৩', '৬', '৯', '১৮'], ans: 2, exp: 'মোট অরবিটাল সংখ্যা = n² = 3² = 9।' },
+        { id: 'q6', subjectId: 'chem', chapterId: 'chem_c1', topicId: 'c1_6', q: 'অধঃক্ষেপণ পড়ার শর্ত কোনটি?', opts: ['Kip < Ksp', 'Kip = Ksp', 'Kip > Ksp', 'Kip = 0'], ans: 2, exp: 'আয়নিক গুণফল দ্রাব্যতা গুণফল অপেক্ষা বেশি হলে অধঃক্ষেপ পড়ে।' },
+        { id: 'q7', subjectId: 'chem', chapterId: 'chem_c2', topicId: 'c2_4', q: 'সবচেয়ে বেশি তড়িৎ ঋণাত্মক মৌল কোনটি?', opts: ['অক্সিজেন', 'ফ্লোরিন', 'ক্লোরিন', 'নাইট্রোজেন'], ans: 1, exp: 'পলিং স্কেলে ফ্লোরিনের তড়িৎ ঋণাত্মকতা সর্বোচ্চ (৪.০)।' },
+        { id: 'q8', subjectId: 'bio', chapterId: 'bio_c1', topicId: 'b1_4', q: 'কোন অঙ্গাণুকে কোষের পাওয়ার হাউস বলা হয়?', opts: ['রাইবোসোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি', 'লাইসোসোম'], ans: 1, exp: 'মাইটোকন্ড্রিয়া ATP তৈরি করে, তাই এটি কোষের পাওয়ার হাউস।' },
+        { id: 'q9', subjectId: 'bio', chapterId: 'bio_c1', topicId: 'b1_7', q: 'DNA-তে নিচের কোন ক্ষারকটি থাকে না?', opts: ['অ্যাডেনিন', 'গুয়ানিন', 'সাইটোসিন', 'ইউরাসিল'], ans: 3, exp: 'ইউরাসিল শুধু RNA-তে থাকে; DNA-তে এর বদলে থাইমিন থাকে।' },
+        { id: 'q10', subjectId: 'bio', chapterId: 'bio_c2', topicId: 'b2_3', q: 'ক্রসিং ওভার কোন কোষ বিভাজনে ঘটে?', opts: ['অ্যামাইটোসিস', 'মাইটোসিস', 'মিয়োসিস-১', 'মিয়োসিস-২'], ans: 2, exp: 'মিয়োসিস-১ এর প্রোফেজ-১ এর প্যাকাইটিন উপধাপে ক্রসিং ওভার ঘটে।' },
+        { id: 'q11', subjectId: 'math', chapterId: 'math_c1', topicId: 'm1_6', q: 'কোনো ম্যাট্রিক্সের বিপরীত ম্যাট্রিক্স থাকতে হলে কী হতে হবে?', opts: ['|A| = 0', '|A| ≠ 0', 'A প্রতিসম', 'A শূন্য ম্যাট্রিক্স'], ans: 1, exp: 'অব্যতিক্রমী ম্যাট্রিক্সের (|A| ≠ 0) ক্ষেত্রেই বিপরীত ম্যাট্রিক্স পাওয়া যায়।' },
+        { id: 'q12', subjectId: 'math', chapterId: 'math_c2', topicId: 'm2_5', q: 'y = 3x + 5 সরলরেখাটির ঢাল কত?', opts: ['৫', '৩', '−৩', '১/৩'], ans: 1, exp: 'y = mx + c সমীকরণে m = 3 হলো ঢাল।' }
+      ],
+      subjects: [
+        {
+          id: 'phy',
+          name: 'পদার্থবিজ্ঞান',
+          icon: 'atom',
+          chapters: [
+            {
+              id: 'phy_c1',
+              name: 'অধ্যায় ১: ভেক্টর',
+              topics: [
+                { id: 'p1_1', title: 'স্কেলার ও ভেক্টর রাশির ধারণা', done: true },
+                { id: 'p1_2', title: 'ভেক্টরের জ্যামিতিক ও গাণিতিক প্রকাশ', done: true },
+                { id: 'p1_3', title: 'ভেক্টর যোগের ত্রিভুজ সূত্র', done: true },
+                { id: 'p1_4', title: 'ভেক্টর যোগের সামান্তরিক সূত্র', done: true },
+                { id: 'p1_5', title: 'লব্ধির মান ও দিক নির্ণয়', done: true },
+                { id: 'p1_6', title: 'ভেক্টরের উপাংশে বিভাজন', done: true },
+                { id: 'p1_7', title: 'একক ভেক্টর ও অবস্থান ভেক্টর', done: true },
+                { id: 'p1_8', title: 'ডট গুণন (স্কেলার গুণন)', done: true },
+                { id: 'p1_9', title: 'ক্রস গুণন (ভেক্টর গুণন)', done: true },
+                { id: 'p1_10', title: 'ভেক্টর ক্যালকুলাস: গ্রেডিয়েন্ট', done: false },
+                { id: 'p1_11', title: 'নদী-নৌকার গাণিতিক সমস্যা', done: false }
+              ]
+            },
+            {
+              id: 'phy_c2',
+              name: 'অধ্যায় ২: গতিবিদ্যা',
+              topics: [
+                { id: 'p2_1', title: 'সরণ, বেগ ও ত্বরণের ধারণা', done: true },
+                { id: 'p2_2', title: 'গতির চারটি সমীকরণ প্রতিপাদন', done: true },
+                { id: 'p2_3', title: 'পড়ন্ত বস্তুর সূত্র', done: true },
+                { id: 'p2_4', title: 'প্রাসের গতিপথ ও পাল্লা', done: true },
+                { id: 'p2_5', title: 'বেগ-সময় লেখচিত্র বিশ্লেষণ', done: false },
+                { id: 'p2_6', title: 'সমবৃত্তীয় গতি ও কৌণিক বেগ', done: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'chem',
+          name: 'রসায়ন',
+          icon: 'flask',
+          chapters: [
+            {
+              id: 'chem_c1',
+              name: 'অধ্যায় ১: গুণগত রসায়ন',
+              topics: [
+                { id: 'c1_1', title: 'রাদারফোর্ড ও বোর পরমাণু মডেল', done: true },
+                { id: 'c1_2', title: 'কোয়ান্টাম সংখ্যা ও অরবিটাল', done: true },
+                { id: 'c1_3', title: 'আউফবাউ, হুন্ড ও পাউলির নীতি', done: true },
+                { id: 'c1_4', title: 'হাইড্রোজেন বর্ণালি ও রিডবার্গ', done: true },
+                { id: 'c1_5', title: 'দ্রাব্যতা ও দ্রাব্যতা গুণফল (Ksp)', done: true },
+                { id: 'c1_6', title: 'আয়নিক গুণফল ও অধঃক্ষেপণ শর্ত', done: true },
+                { id: 'c1_7', title: 'শিখা পরীক্ষা ও আয়ন শনাক্তকরণ', done: true },
+                { id: 'c1_8', title: 'ক্রোমাটোগ্রাফি পদ্ধতি', done: false }
+              ]
+            },
+            {
+              id: 'chem_c2',
+              name: 'অধ্যায় ২: মৌলের পর্যায়বৃত্ত ধর্ম',
+              topics: [
+                { id: 'c2_1', title: 'পর্যায় সারণিতে মৌলের অবস্থান', done: true },
+                { id: 'c2_2', title: 'পারমাণবিক আকার ও ব্যাসার্ধ', done: true },
+                { id: 'c2_3', title: 'আয়নীকরণ শক্তি ও ইলেকট্রন আসক্তি', done: true },
+                { id: 'c2_4', title: 'তড়িৎ ঋণাত্মকতা', done: true },
+                { id: 'c2_5', title: 'সংকরায়ন (Hybridization)', done: false },
+                { id: 'c2_6', title: 'ফাজানের নীতি', done: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'bio',
+          name: 'জীববিজ্ঞান',
+          icon: 'leaf',
+          chapters: [
+            {
+              id: 'bio_c1',
+              name: 'অধ্যায় ১: কোষ ও এর গঠন',
+              topics: [
+                { id: 'b1_1', title: 'কোষ প্রাচীর ও প্লাজমামেমব্রেন', done: true },
+                { id: 'b1_2', title: 'সাইটোপ্লাজম ও রাইবোসোম', done: true },
+                { id: 'b1_3', title: 'গলগি বডি ও লাইসোসোম', done: true },
+                { id: 'b1_4', title: 'মাইটোকন্ড্রিয়ার গঠন ও কাজ', done: true },
+                { id: 'b1_5', title: 'প্লাস্টিড ও ক্লোরোপ্লাস্ট', done: true },
+                { id: 'b1_6', title: 'নিউক্লিয়াস ও ক্রোমোসোম', done: true },
+                { id: 'b1_7', title: 'DNA এর ভৌত গঠন', done: true },
+                { id: 'b1_8', title: 'RNA এর প্রকারভেদ', done: false },
+                { id: 'b1_9', title: 'DNA প্রতিলিপন (Replication)', done: false },
+                { id: 'b1_10', title: 'ট্রান্সক্রিপশন ও ট্রান্সলেশন', done: false },
+                { id: 'b1_11', title: 'জেনেটিক কোড', done: false }
+              ]
+            },
+            {
+              id: 'bio_c2',
+              name: 'অধ্যায় ২: কোষ বিভাজন',
+              topics: [
+                { id: 'b2_1', title: 'অ্যামাইটোসিস ও মাইটোসিস', done: true },
+                { id: 'b2_2', title: 'মাইটোসিসের ধাপসমূহ', done: true },
+                { id: 'b2_3', title: 'মিয়োসিস-১ ও ক্রসিং ওভার', done: false },
+                { id: 'b2_4', title: 'মিয়োসিস-২ ও গুরুত্ব', done: false },
+                { id: 'b2_5', title: 'কোষ চক্র ও নিয়ন্ত্রণ', done: false }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'math',
+          name: 'উচ্চতর গণিত',
+          icon: 'sigma',
+          chapters: [
+            {
+              id: 'math_c1',
+              name: 'অধ্যায় ১: ম্যাট্রিক্স ও নির্ণায়ক',
+              topics: [
+                { id: 'm1_1', title: 'ম্যাট্রিক্সের প্রকারভেদ ও মাত্রা', done: true },
+                { id: 'm1_2', title: 'ম্যাট্রিক্সের যোগ, বিয়োগ ও গুণন', done: true },
+                { id: 'm1_3', title: 'ট্রান্সপোজ ও প্রতিসম ম্যাট্রিক্স', done: true },
+                { id: 'm1_4', title: 'নির্ণায়কের মান ও ধর্মাবলী', done: true },
+                { id: 'm1_5', title: 'অনুরাশি ও সহগুণক নির্ণয়', done: true },
+                { id: 'm1_6', title: 'বিপরীত ম্যাট্রিক্স নির্ণয়', done: true },
+                { id: 'm1_7', title: 'ক্রেমারের নিয়মে সমাধান', done: false }
+              ]
+            },
+            {
+              id: 'math_c2',
+              name: 'অধ্যায় ২: সরলরেখা',
+              topics: [
+                { id: 'm2_1', title: 'কার্তেসীয় ও পোলার স্থানাঙ্ক', done: true },
+                { id: 'm2_2', title: 'দুটি বিন্দুর মধ্যবর্তী দূরত্ব', done: true },
+                { id: 'm2_3', title: 'অন্তর্বিভক্ত ও বহির্বিভক্ত সূত্র', done: true },
+                { id: 'm2_4', title: 'ত্রিভুজের ক্ষেত্রফল নির্ণয়', done: true },
+                { id: 'm2_5', title: 'সরলরেখার ঢাল ও সমীকরণ', done: true },
+                { id: 'm2_6', title: 'লম্ব ও সমান্তরাল রেখার শর্ত', done: false }
+              ]
+            }
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'tk1', subjectId: 'phy', title: 'পদার্থবিজ্ঞান — ভেক্টর রিভিশন', hours: 1.5, scope: 'today', priority: 'high', done: false },
+        { id: 'tk2', subjectId: 'chem', title: 'রসায়ন — গুণগত রসায়ন নোটস', hours: 1.5, scope: 'today', priority: 'medium', done: false },
+        { id: 'tk3', subjectId: 'bio', title: 'জীববিজ্ঞান — DNA প্রতিলিপন পড়া', hours: 1.0, scope: 'today', priority: 'high', done: false },
+        { id: 'tk4', subjectId: 'math', title: 'উচ্চতর গণিত — সরলরেখা অনুশীলন', hours: 2.0, scope: 'today', priority: 'medium', done: false }
+      ],
+      reminders: [
+        { id: 'rem1', title: 'জীববিজ্ঞান রিভিশন', date: todayStr, time: '20:00', repeatDaily: true, lastFired: '' }
+      ]
+    };
+
+    let storageAvailable = true;
+    let state = loadStateSync();
+    let selectedIcon = 'book';
+    let selectedPriority = 'medium';
+    let confirmCallback = null;
+    let editItemCallback = null;
+    let activeNoteSaver = null;
+
+    function noteBtnHtml(type, refKey, hasNote) {
+      return `
+        <button type="button" data-open-note="${type}::${refKey}"
+          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition shrink-0 ${hasNote ? 'bg-[#0ea5e9]/20 text-[#7dd3fc] border border-[#38bdf8]/50' : 'bg-[#0f1f33]/80 text-[#cbd5e1] border border-white/10 hover:border-[#38bdf8]/45 hover:text-[#7dd3fc]'}"
+          title="নোটস ও ছবি লিখুন বা দেখুন">
+          <span>Notes</span>
+          <svg class="w-3.5 h-3.5 shrink-0 ${hasNote ? 'text-[#38bdf8]' : 'text-[#8fa6c2]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+      `;
+    }
+
+    let activeNoteImages = [];
+
+    function renderNoteImagesPreview() {
+      const grid = document.getElementById('noteImagesGrid');
+      if (!grid) return;
+      if (!activeNoteImages.length) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        return;
+      }
+      grid.classList.remove('hidden');
+      grid.innerHTML = activeNoteImages.map((src, idx) => `
+        <div class="relative rounded-xl overflow-hidden border border-[#38bdf8]/30 bg-[#040b16] group aspect-video">
+          <img src="${src}" data-preview-img="${idx}" alt="Note image" class="w-full h-full object-cover cursor-pointer" />
+          <button type="button" data-remove-note-img="${idx}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white hover:bg-[#ef4444] flex items-center justify-center text-xs font-bold transition" title="ছবি মুছুন">×</button>
+        </div>
+      `).join('');
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read fail'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(String(reader.result));
+          img.onload = () => {
+            const maxDim = 1200;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function openNoteEditor(typeLabel, title, currentNote, currentImages, onSave) {
+      document.getElementById('notesTargetType').textContent = typeLabel;
+      document.getElementById('notesTargetTitle').textContent = title;
+      const ta = document.getElementById('notesTextarea');
+      ta.value = currentNote || '';
+      activeNoteImages = Array.isArray(currentImages) ? [...currentImages] : [];
+      renderNoteImagesPreview();
+      activeNoteSaver = onSave;
+      openModal('notesModal');
+      setTimeout(() => ta.focus(), 60);
+    }
+
+
+    // --- Study Timer Runtime State ---
+    let timerMode = 'countdown'; // 'countdown' | 'stopwatch'
+    let timerPresetMins = 25;
+    let timerTotalSec = 25 * 60;
+    let timerRemainingSec = 25 * 60;
+    let timerElapsedSec = 0;
+    let timerRunning = false;
+    let timerInterval = null;
+    let timerLastTick = 0;
+    let timerSubjectId = '';
+
+    function formatClock(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const secs = s % 60;
+      const pad = n => String(n).padStart(2, '0');
+      const raw = hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+      return fmtNum(raw);
+    }
+
+    function stopTimerLoop() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerRunning = false;
+    }
+
+    function updateTimerDOM() {
+      const clockEl = document.getElementById('timerClockText');
+      const ringEl = document.getElementById('timerRingArc');
+      const statusEl = document.getElementById('timerStatusLabel');
+      if (!clockEl || !ringEl) return;
+
+      const circ = 289.03; // r=46
+      if (timerMode === 'countdown') {
+        clockEl.textContent = formatClock(timerRemainingSec);
+        const pct = timerTotalSec > 0 ? (timerRemainingSec / timerTotalSec) : 0;
+        ringEl.style.strokeDashoffset = circ * (1 - pct);
+        if (statusEl) statusEl.textContent = timerRunning ? 'মনোযোগ দিয়ে পড়ছো...' : (timerRemainingSec === 0 ? 'সময় শেষ! 🎉' : 'ফোকাস টাইমার');
+      } else {
+        clockEl.textContent = formatClock(timerElapsedSec);
+        const pct = ((timerElapsedSec % 3600) / 3600);
+        ringEl.style.strokeDashoffset = circ * (1 - pct);
+        if (statusEl) statusEl.textContent = timerRunning ? 'সময় গণনা চলছে...' : 'স্টপওয়াচ';
+      }
+    }
+
+    function startTimer() {
+      if (timerRunning) return;
+      if (timerMode === 'countdown' && timerRemainingSec <= 0) {
+        timerRemainingSec = timerTotalSec;
+      }
+      timerRunning = true;
+      timerLastTick = Date.now();
+      timerInterval = setInterval(() => {
+        const now = Date.now();
+        const delta = Math.floor((now - timerLastTick) / 1000);
+        if (delta < 1) return;
+        timerLastTick += delta * 1000;
+
+        if (timerMode === 'countdown') {
+          timerRemainingSec = Math.max(0, timerRemainingSec - delta);
+          timerElapsedSec += delta;
+          if (timerRemainingSec === 0) {
+            stopTimerLoop();
+            const minsDone = Math.round(timerTotalSec / 60);
+            state.studyTodayOffset = Number(((Number(state.studyTodayOffset) || 0) + (minsDone / 60)).toFixed(2));
+            recordStudyActivity();
+            saveState();
+            showToast(`দারুণ! ${fmtNum(minsDone)} মিনিট আজকের পড়ায় যোগ হয়েছে 🎉`);
+            triggerAlarmAlert('Study Tracker — টাইমার শেষ! 🎉', `${fmtNum(minsDone)} মিনিটের ফোকাস সেশন সম্পন্ন হয়েছে!`, 'timer');
+            if (state.view === 'timer') renderAll();
+            return;
+          }
+        } else {
+          timerElapsedSec += delta;
+        }
+        updateTimerDOM();
+      }, 250);
+      renderAll();
+    }
+
+    function pauseTimer() {
+      stopTimerLoop();
+      renderAll();
+    }
+
+    function resetTimer() {
+      stopTimerLoop();
+      timerRemainingSec = timerTotalSec;
+      timerElapsedSec = 0;
+      renderAll();
+    }
+
+    function logTimerMinutes() {
+      const secs = timerElapsedSec > 0 ? timerElapsedSec : (timerMode === 'countdown' ? (timerTotalSec - timerRemainingSec) : 0);
+      const mins = Math.round(secs / 60);
+      if (mins < 1) {
+        showToast('কমপক্ষে ১ মিনিট পড়ার পর যোগ করো');
+        return;
+      }
+      stopTimerLoop();
+      state.studyTodayOffset = Number(((Number(state.studyTodayOffset) || 0) + (mins / 60)).toFixed(2));
+      recordStudyActivity();
+      saveState();
+      timerElapsedSec = 0;
+      timerRemainingSec = timerTotalSec;
+      renderAll();
+      showToast(`${fmtNum(mins)} মিনিট আজকের পড়ায় যোগ হয়েছে!`);
+    }
+
+    function renderTimerView() {
+      const circ = 289.03;
+      const pct = timerMode === 'countdown'
+        ? (timerTotalSec > 0 ? (timerRemainingSec / timerTotalSec) : 0)
+        : ((timerElapsedSec % 3600) / 3600);
+      const offset = circ * (1 - pct);
+      const displayTime = timerMode === 'countdown' ? formatClock(timerRemainingSec) : formatClock(timerElapsedSec);
+      const studiedNow = timerMode === 'countdown' ? (timerTotalSec - timerRemainingSec) : timerElapsedSec;
+      const studyHrsToday = getStudyTodayHours();
+
+      return `
+        <section class="max-w-lg mx-auto space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">স্টাডি টাইমার</h2>
+            <div class="flex items-center gap-1 glass p-1 rounded-xl">
+              <button type="button" data-timer-mode="countdown" class="pill-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#8fa6c2] ${timerMode === 'countdown' ? 'active' : ''}">ফোকাস</button>
+              <button type="button" data-timer-mode="stopwatch" class="pill-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#8fa6c2] ${timerMode === 'stopwatch' ? 'active' : ''}">স্টপওয়াচ</button>
+            </div>
+          </div>
+
+          <div class="glass rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center space-y-5 status-good">
+            <!-- Subject Picker -->
+            <div class="w-full max-w-xs">
+              <select id="timerSubjectSelect" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#38bdf8]">
+                <option value="">সাধারণ পড়াশোনা</option>
+                ${state.subjects.map(s => `<option value="${s.id}" ${timerSubjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- Glowing Circular Clock -->
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 110 110">
+                <defs>
+                  <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#0ea5e9" />
+                    <stop offset="100%" stop-color="#22c55e" />
+                  </linearGradient>
+                </defs>
+                <circle cx="55" cy="55" r="46" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="7"></circle>
+                <circle id="timerRingArc" class="ring-anim" cx="55" cy="55" r="46" fill="none" stroke="url(#timerGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="timerClockText" class="text-4xl sm:text-5xl font-extrabold text-white tracking-wider leading-none">${displayTime}</span>
+                <span id="timerStatusLabel" class="text-xs sm:text-sm text-[#7dd3fc] mt-2">${timerRunning ? 'মনোযোগ দিয়ে পড়ছো...' : (timerMode === 'countdown' ? 'ফোকাস টাইমার' : 'স্টপওয়াচ')}</span>
+              </div>
+            </div>
+
+            <!-- Preset Buttons (Countdown Mode) -->
+            ${timerMode === 'countdown' ? `
+              <div class="w-full space-y-2.5">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  ${[25, 45, 60, 5].map(m => `
+                    <button type="button" data-timer-preset="${m}"
+                      class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${timerPresetMins === m ? 'border-[#38bdf8] bg-[#0ea5e9]/25 text-white' : 'border-[#38bdf8]/25 bg-[#040b16] text-[#8fa6c2] hover:text-white'}">
+                      ${m === 5 ? `${fmtNum(5)} মি. বিরতি` : `${fmtNum(m)} মিনিট`}
+                    </button>
+                  `).join('')}
+                </div>
+                <form id="customTimerForm" class="flex items-center justify-center gap-2 pt-1">
+                  <input id="customTimerMins" type="number" min="1" max="180" placeholder="কাস্টম মিনিট" class="w-32 rounded-xl bg-[#040b16] border border-[#38bdf8]/25 px-3 py-1.5 text-xs text-white placeholder-[#526987] text-center focus:outline-none focus:border-[#38bdf8]" />
+                  <button type="submit" class="btn-outline px-3 py-1.5 rounded-xl text-xs font-semibold">সেট করুন</button>
+                </form>
+              </div>
+            ` : ''}
+
+            <!-- Controls -->
+            <div class="flex items-center justify-center gap-3 w-full pt-1">
+              <button type="button" id="timerResetBtn" class="btn-outline px-4 py-3 rounded-2xl text-sm font-semibold">রিসেট</button>
+              <button type="button" id="timerStartPauseBtn" class="btn-gradient flex-1 max-w-[180px] py-3 rounded-2xl text-sm sm:text-base">
+                ${timerRunning ? '⏸ বিরতি' : '▶ শুরু করুন'}
+              </button>
+            </div>
+
+            <!-- Save Session Button -->
+            <button type="button" id="timerLogBtn" class="w-full btn-outline py-2.5 rounded-xl text-xs sm:text-sm font-semibold ${studiedNow >= 60 ? 'border-[#22c55e]/50 text-[#86efac]' : 'opacity-80'}">
+              ✓ আজকের পড়ায় যোগ করুন (${fmtNum(Math.floor(studiedNow / 60))} মিনিট)
+            </button>
+          </div>
+
+          <div class="glass rounded-2xl p-4 flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-[#8fa6c2]">আজকের মোট পড়া</span>
+            <span class="font-bold text-white">${fmtNum(studyHrsToday)} / ${fmtNum(state.dailyGoalHours)} ঘণ্টা</span>
+          </div>
+        </section>
+      `;
+    }
+
+
+    function getDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function recordStudyActivity() {
+      const today = getDateStr(0);
+      const yesterday = getDateStr(-1);
+      if (state.lastStudyDate === today) {
+        if (state.streak === 0) state.streak = 1;
+        return;
+      }
+      if (state.lastStudyDate === yesterday) {
+        state.streak = (Number(state.streak) || 0) + 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastStudyDate = today;
+    }
+
+    function openEditItem(title, currentValue, onSave) {
+      document.getElementById('editItemTitle').textContent = title;
+      const input = document.getElementById('editItemInput');
+      input.value = currentValue;
+      editItemCallback = onSave;
+      openModal('editItemModal');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function getStudyTodayHours() {
+      const taskHrs = state.tasks.filter(t => t.scope === 'today' && t.done).reduce((a, b) => a + Number(b.hours || 0), 0);
+      return Number((taskHrs + Number(state.studyTodayOffset || 0)).toFixed(1));
+    }
+    let lineChart = null;
+    let donutChart = null;
+
+    // --- IndexedDB + localStorage Dual Persistence ---
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIDB(data) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    async function hydrateFromIDB() {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+        req.onsuccess = () => {
+          if (req.result && Array.isArray(req.result.subjects)) {
+            state = mergeState(req.result);
+            renderAll();
+          }
+        };
+      } catch (e) {}
+    }
+
+    function mergeState(parsed) {
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        expandedChapters: parsed.expandedChapters || {},
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : DEFAULT_STATE.tasks,
+        reminders: Array.isArray(parsed.reminders) ? parsed.reminders : DEFAULT_STATE.reminders,
+        examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+        mcqBank: Array.isArray(parsed.mcqBank) && parsed.mcqBank.length ? parsed.mcqBank : DEFAULT_STATE.mcqBank,
+        developer: (parsed.developer && parsed.developer.name && parsed.developer.name !== 'Shafin')
+          ? {
+              ...DEFAULT_STATE.developer,
+              ...parsed.developer,
+              photo: parsed.developer.photo || DEFAULT_STATE.developer.photo,
+              socials: {
+                ...DEFAULT_STATE.developer.socials,
+                ...(parsed.developer.socials || {})
+              }
+            }
+          : JSON.parse(JSON.stringify(DEFAULT_STATE.developer))
+      };
+    }
+
+    function loadStateSync() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.subjects)) return mergeState(parsed);
+        }
+      } catch (e) {
+        storageAvailable = false;
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        storageAvailable = false;
+      }
+      saveToIDB(state);
+    }
+
+    // --- Helpers ---
+    function fmtNum(val) {
+      const s = String(val);
+      return state.useBengaliDigits ? s.replace(/\d/g, d => BN_DIGITS[d]) : s;
+    }
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function isAlert(pct) { return pct < 70; }
+
+    function chapterStats(ch) {
+      const total = ch.topics.length;
+      const done = ch.topics.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { done, total, pct };
+    }
+    function subjectStats(sub) {
+      let done = 0, total = 0;
+      sub.chapters.forEach(ch => { const s = chapterStats(ch); done += s.done; total += s.total; });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { done, total, pct };
+    }
+    function overallStats() {
+      let done = 0, total = 0;
+      state.subjects.forEach(sub => { const s = subjectStats(sub); done += s.done; total += s.total; });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { done, total, pct };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      openModal('confirmModal');
+    }
+
+    // --- Alarm Sound & Vibration Engine (with per-device Custom Audio!) ---
+    let alarmAudioEl = null;
+    let alarmLoopInterval = null;
+    let audioCtxUnlocked = false;
+    let sharedAudioCtx = null;
+
+    function unlockAudio() {
+      if (audioCtxUnlocked) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+          audioCtxUnlocked = true;
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('pointerdown', unlockAudio, { passive: true });
+    document.addEventListener('keydown', unlockAudio, { passive: true });
+
+    async function saveSoundToIDB(key, dataUrl) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(dataUrl, key);
+      } catch (e) {}
+    }
+
+    async function getSoundFromIDB(key) {
+      try {
+        const db = await openIDB();
+        return await new Promise(resolve => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || '');
+          req.onerror = () => resolve('');
+        });
+      } catch (e) { return ''; }
+    }
+
+    function playChimePattern(kind = 'alarm') {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = sharedAudioCtx || new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const notes = kind === 'timer' ? [880, 988, 1175] : [587.33, 739.99, 880, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = kind === 'timer' ? 'triangle' : 'sine';
+          osc.frequency.value = freq;
+          const t0 = ctx.currentTime + idx * 0.16;
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.28, t0 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.4);
+        });
+      } catch (e) {}
+    }
+
+    function playChime() { playChimePattern('alarm'); }
+
+    function stopAlarmSound() {
+      if (alarmLoopInterval) { clearInterval(alarmLoopInterval); alarmLoopInterval = null; }
+      if (alarmAudioEl) {
+        try { alarmAudioEl.pause(); alarmAudioEl.currentTime = 0; } catch (e) {}
+        alarmAudioEl = null;
+      }
+      try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    }
+
+    async function triggerAlarmAlert(title, bodyText, kind = 'alarm') {
+      stopAlarmSound();
+      const banner = document.getElementById('alarmBanner');
+      const bannerTxt = document.getElementById('alarmBannerText');
+      if (bannerTxt) bannerTxt.textContent = bodyText;
+      if (banner) banner.classList.remove('hidden');
+
+      try {
+        if (navigator.vibrate) navigator.vibrate([350, 150, 350, 150, 500]);
+      } catch (e) {}
+
+      // Show notification via ServiceWorker on Android Chrome PWA (more reliable!)
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title, {
+                body: bodyText,
+                icon: './icon-192.png',
+                badge: './icon-192.png',
+                vibrate: [300, 150, 300],
+                requireInteraction: true
+              });
+            } else {
+              new Notification(title, { body: bodyText, icon: './icon-192.png' });
+            }
+          } else {
+            new Notification(title, { body: bodyText });
+          }
+        } catch (e) {}
+      }
+
+      if (!state.soundEnabled) return;
+      const customKey = kind === 'timer' ? 'custom_timer_sound' : 'custom_alarm_sound';
+      const customSrc = await getSoundFromIDB(customKey);
+      if (customSrc) {
+        try {
+          alarmAudioEl = new Audio(customSrc);
+          alarmAudioEl.loop = true;
+          await alarmAudioEl.play();
+          return;
+        } catch (e) {}
+      }
+      playChimePattern(kind);
+      alarmLoopInterval = setInterval(() => {
+        playChimePattern(kind);
+        try { if (navigator.vibrate) navigator.vibrate([250, 150, 250]); } catch (e) {}
+      }, 2200);
+    }
+
+    // --- Reminder & Notification Engine ---
+    function updateBellBadge() {
+      const badge = document.getElementById('bellBadge');
+      const count = state.reminders.length;
+      if (count > 0) {
+        badge.textContent = fmtNum(count);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateNotifStatusUI() {
+      const txt = document.getElementById('notifStatusText');
+      const btn = document.getElementById('requestNotifBtn');
+      if (!('Notification' in window)) {
+        txt.textContent = 'এই ব্রাউজারে সাপোর্ট নেই (ইন-অ্যাপ অ্যালার্ট চালু আছে)';
+        btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        txt.textContent = 'চালু আছে ✓ (সময় হলেই নোটিফিকেশন আসবে)';
+        btn.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        txt.textContent = 'ব্লক করা আছে — ব্রাউজার সেটিংস থেকে চালু করুন';
+        btn.classList.add('hidden');
+      } else {
+        txt.textContent = 'নোটিফিকেশন পেতে অনুমতি দিন';
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function downloadICS(rem) {
+      const [y, m, d] = (rem.date || todayStr).split('-');
+      const [hh, mm] = (rem.time || '20:00').split(':');
+      const dtStart = `${y}${m}${d}T${hh}${mm}00`;
+      const endDate = new Date(Number(y), Number(m) - 1, Number(d), Number(hh), Number(mm) + 30);
+      const pad = n => String(n).padStart(2, '0');
+      const dtEnd = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
+      const rrule = rem.repeatDaily ? '\r\nRRULE:FREQ=DAILY' : '';
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Study Tracker//BN',
+        'BEGIN:VEVENT',
+        `UID:${rem.id}@shafinstudy`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}${rrule}`,
+        `SUMMARY:${rem.title}`,
+        'DESCRIPTION:Study Tracker থেকে সেট করা পড়ার রিমাইন্ডার',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${rem.title}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reminder_${rem.time.replace(':', '')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ক্যালেন্ডার ফাইল (.ics) ডাউনলোড হয়েছে');
+    }
+
+    function renderReminderList() {
+      const el = document.getElementById('reminderList');
+      const activeAppName = (state.appName || 'Study Tracker').trim();
+      const hb = document.getElementById('headerBrandTitle');
+      const db = document.getElementById('drawerBrandTitle');
+      if (hb) hb.textContent = activeAppName;
+      if (db) db.textContent = activeAppName;
+      document.title = `${activeAppName} — Dream. Study. Achieve.`;
+      document.body.classList.toggle('liquid-glass', !!state.liquidGlass);
+      updateBellBadge();
+      updateNotifStatusUI();
+      if (state.reminders.length === 0) {
+        el.innerHTML = '<p class="text-xs text-[#8fa6c2] text-center py-3">কোনো রিমাইন্ডার সেট করা নেই।</p>';
+        return;
+      }
+      el.innerHTML = state.reminders.map(r => `
+        <div class="rounded-xl bg-[#040b16]/85 border border-[#38bdf8]/22 p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-white truncate">${esc(r.title)}</div>
+            <div class="text-[11px] text-[#8fa6c2]">
+              ${fmtNum(r.time)} • ${r.repeatDaily ? 'প্রতিদিন' : fmtNum(r.date)}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-ics-rem="${r.id}" class="btn-outline px-2 py-1 rounded-lg text-[11px] font-semibold" title="ফোনের ক্যালেন্ডারে সেভ করুন">ক্যালেন্ডার</button>
+            <button type="button" data-del-rem="${r.id}" class="p-1.5 rounded-lg text-[#8fa6c2] hover:text-[#f87171]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkReminders() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const curDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const curTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const key = `${curDate}_${curTime}`;
+
+      state.reminders.forEach(rem => {
+        const matchDate = rem.repeatDaily || rem.date === curDate;
+        if (matchDate && rem.time === curTime && rem.lastFired !== key) {
+          rem.lastFired = key;
+          saveState();
+          triggerAlarmAlert('Study Tracker ⏰', rem.title, 'alarm');
+        }
+      });
+    }
+
+    // --- Scroll-Fade Mask Sync for Compact Subject Panel ---
+    function syncBlendScrollMask() {
+      const scroller = document.getElementById('heroSubjectScroller');
+      if (!scroller) return;
+      const update = () => {
+        const { scrollTop, scrollHeight, clientHeight } = scroller;
+        scroller.classList.remove('scrolled-mid', 'scrolled-end', 'no-overflow');
+        if (scrollHeight <= clientHeight + 4) {
+          scroller.classList.add('no-overflow');
+        } else if (scrollTop <= 6) {
+          // top visible, bottom fades out smoothly
+        } else if (scrollTop + clientHeight >= scrollHeight - 6) {
+          scroller.classList.add('scrolled-end');
+        } else {
+          scroller.classList.add('scrolled-mid');
+        }
+      };
+      update();
+      scroller.onscroll = update;
+    }
+
+    // --- Views ---
+    function renderIconPicker() {
+      document.getElementById('iconPicker').innerHTML = Object.entries(ICONS).map(([key, svg]) => `
+        <button type="button" data-icon-key="${key}"
+          class="h-11 rounded-xl flex items-center justify-center border transition ${selectedIcon === key ? 'border-[#38bdf8] bg-[#0ea5e9]/25 text-[#38bdf8]' : 'border-[#38bdf8]/20 bg-[#040b16] text-[#8fa6c2] hover:border-[#38bdf8]/50'}">
+          ${svg}
+        </button>
+      `).join('');
+    }
+
+    function updateNavUI() {
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.view);
+      });
+      document.getElementById('toggleDigitsBtn').textContent = state.useBengaliDigits ? 'বাংলা' : 'EN';
+      updateBellBadge();
+      const sw = document.getElementById('storageWarningBanner');
+      if (sw) sw.classList.toggle('hidden', storageAvailable);
+    }
+
+    function destroyCharts() {
+      if (lineChart) { lineChart.destroy(); lineChart = null; }
+      if (donutChart) { donutChart.destroy(); donutChart = null; }
+    }
+
+    function renderHomeView() {
+      const overall = overallStats();
+      const overallAlert = isAlert(overall.pct);
+      const ringCirc = 263.89;
+      const ringOffset = ringCirc - (ringCirc * overall.pct) / 100;
+
+      const visibleSubjects = state.selectedSubjectId === 'all'
+        ? state.subjects
+        : state.subjects.filter(s => s.id === state.selectedSubjectId);
+
+      const studyHours = getStudyTodayHours();
+      const goalPct = state.dailyGoalHours > 0 ? Math.min(100, Math.round((studyHours / state.dailyGoalHours) * 100)) : 0;
+
+      return `
+        <!-- COMPACT COMBINED HERO: Left Overall Ring + Right Scroll-Fade Subject List (Fixed Height!) -->
+        <section class="glass rounded-2xl p-3.5 sm:p-5 ${overallAlert ? 'status-warn' : 'status-good'}">
+          <div class="flex items-stretch gap-3 sm:gap-5">
+            <!-- Left: Compact Overall Progress Ring -->
+            <div class="w-[126px] sm:w-[175px] shrink-0 flex flex-col items-center justify-center text-center pr-2 sm:pr-4 border-r border-white/10">
+              <div class="text-[11px] sm:text-xs font-semibold text-[#7dd3fc] mb-1 truncate max-w-full">
+                শুভ সকাল, ${esc(state.userName)}
+              </div>
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <defs>
+                    <linearGradient id="ogGood" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#0ea5e9" />
+                      <stop offset="100%" stop-color="#22c55e" />
+                    </linearGradient>
+                    <linearGradient id="ogWarn" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#dc2626" />
+                      <stop offset="100%" stop-color="#f87171" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"></circle>
+                  <circle class="ring-anim" cx="50" cy="50" r="42" fill="none" stroke="${overallAlert ? 'url(#ogWarn)' : 'url(#ogGood)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${ringCirc}" stroke-dashoffset="${ringOffset}"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span class="text-xl sm:text-2xl font-extrabold text-white leading-none">${fmtNum(overall.pct)}%</span>
+                  <span class="text-[9px] sm:text-[10px] text-[#8fa6c2] mt-0.5">মোট অগ্রগতি</span>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] sm:text-xs font-semibold text-white/90">
+                ${fmtNum(overall.done)} / ${fmtNum(overall.total)} <span class="text-[#8fa6c2] font-normal">টপিক</span>
+              </div>
+              <div class="mt-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold ${overallAlert ? 'bg-[#ef4444]/20 text-[#fca5a5]' : 'bg-[#22c55e]/20 text-[#86efac]'}">
+                ${overallAlert ? 'মনোযোগ দরকার' : 'সঠিক পথে'}
+              </div>
+            </div>
+
+            <!-- Right: Fixed-Height Subject Progress List with Smooth Scroll Blend/Fade -->
+            <div class="flex-1 min-w-0 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1.5 px-0.5">
+                <span class="text-[11px] sm:text-xs font-bold text-[#e0f2fe]">বিষয়ভিত্তিক অগ্রগতি</span>
+                <span class="text-[10px] text-[#8fa6c2]">স্ক্রল করে দেখুন ↕</span>
+              </div>
+
+              <div id="heroSubjectScroller" class="blend-scroll h-[158px] sm:h-[180px] space-y-2 pr-0.5">
+                ${state.subjects.length === 0
+                  ? `<div class="h-full flex items-center justify-center text-xs text-[#8fa6c2]">কোনো বিষয় নেই</div>`
+                  : state.subjects.map(sub => {
+                      const s = subjectStats(sub);
+                      const warn = isAlert(s.pct);
+                      const isSel = state.selectedSubjectId === sub.id;
+                      return `
+                        <button type="button" data-filter-sub="${sub.id}"
+                          class="w-full text-left rounded-xl px-2.5 sm:px-3 py-2 border transition flex flex-col gap-1.5 ${warn ? 'bg-[#450a0a]/40 border-[#ef4444]/50' : 'bg-[#07162a]/85 border-[#22c55e]/35'} ${isSel ? 'ring-1 ring-[#38bdf8]' : 'hover:border-[#38bdf8]/60'}">
+                          <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 ${warn ? 'bg-[#ef4444]/15 text-[#f87171]' : 'bg-[#0ea5e9]/15 text-[#38bdf8]'}">
+                                ${ICONS[sub.icon] || ICONS.book}
+                              </span>
+                              <span class="text-xs sm:text-sm font-bold text-white truncate">${esc(sub.name)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                              <span class="text-[11px] sm:text-xs font-extrabold ${warn ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(s.pct)}%</span>
+                              <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${warn ? 'bg-[#ef4444] text-white' : 'bg-[#22c55e] text-[#052e16]'}">${warn ? '!' : '✓'}</span>
+                            </div>
+                          </div>
+                          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                            <div class="h-full rounded-full bar-anim ${warn ? 'status-warn-bar' : 'status-good-bar'}" style="width:${s.pct}%"></div>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Compact Streak + Today's Goal Row (Click to Edit / Reset) -->
+        <section class="grid grid-cols-2 gap-3 sm:gap-4">
+          <button type="button" id="openEditStreakBtn" class="glass rounded-2xl p-3 sm:p-4 flex items-center gap-3 text-left hover:border-[#38bdf8]/55 transition w-full">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#f97316]/15 border border-[#f97316]/35">
+              <svg class="w-5 h-5 text-[#fb923c]" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2.1c.4 2.1-.6 3.9-1.7 5.2-1.1 1.3-2.3 2.5-2.3 4.7a3.5 3.5 0 0 0 7 0c0-.9-.3-1.8-.9-2.5 1.8 1 3.4 3 3.4 5.5A6.5 6.5 0 0 1 11.5 21a6.5 6.5 0 0 1-6.5-6.5c0-3.2 2.2-5.7 4-7.8 1.4-1.6 2.9-3.1 3.5-4.6Z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-[11px] text-[#8fa6c2] truncate">ধারাবাহিকতা</p>
+                <span class="text-[10px] text-[#7dd3fc]">✎</span>
+              </div>
+              <p class="text-base sm:text-lg font-bold text-white leading-tight">${fmtNum(state.streak)} দিন 🔥</p>
+            </div>
+          </button>
+
+          <button type="button" id="openEditTargetBtn" class="glass rounded-2xl p-3 sm:p-4 flex items-center gap-3 text-left hover:border-[#38bdf8]/55 transition w-full">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#0ea5e9]/15 border border-[#38bdf8]/35">
+              <svg class="w-5 h-5 text-[#38bdf8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-[11px] text-[#8fa6c2] truncate">আজকের লক্ষ্য</p>
+                <span class="text-[11px] font-bold text-[#7dd3fc]">${fmtNum(goalPct)}%</span>
+              </div>
+              <p class="text-base sm:text-lg font-bold text-white leading-tight">${fmtNum(studyHours)}/${fmtNum(state.dailyGoalHours)} ঘ. <span class="text-[10px] text-[#7dd3fc] font-normal">✎</span></p>
+            </div>
+          </button>
+        </section>
+
+        <!-- Filter & Chapter Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-[#8fa6c2]">
+            <span>${state.selectedSubjectId === 'all' ? 'সব বিষয় দেখানো হচ্ছে' : 'নির্বাচিত বিষয় ফিল্টার করা হয়েছে'}</span>
+            ${state.selectedSubjectId !== 'all' ? `<button type="button" data-filter-sub="all" class="text-[#38bdf8] font-bold hover:underline">সব দেখুন</button>` : ''}
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="expandAllBtn" class="btn-outline px-3 py-1.5 rounded-lg text-xs">সব খুলুন</button>
+            <button type="button" id="collapseAllBtn" class="btn-outline px-3 py-1.5 rounded-lg text-xs">সব বন্ধ করুন</button>
+          </div>
+        </div>
+
+        <!-- Detailed Subject Cards with Accordion Chapters -->
+        <section class="space-y-4 sm:space-y-5">
+          ${visibleSubjects.length === 0
+            ? `<div class="glass rounded-2xl p-10 text-center">
+                <p class="text-[#cbd5e1] mb-3">এখনো কোনো বিষয় যোগ করা হয়নি।</p>
+                <button type="button" id="emptyAddSubBtn" class="btn-gradient px-5 py-2.5 rounded-xl text-sm">প্রথম বিষয় যোগ করুন</button>
+              </div>`
+            : visibleSubjects.map(sub => {
+                const s = subjectStats(sub);
+                const warn = isAlert(s.pct);
+                const miniCirc = 113.1;
+                const dashOffset = miniCirc - (miniCirc * s.pct) / 100;
+                return `
+                  <article class="glass rounded-2xl p-4 sm:p-5 space-y-3.5 ${warn ? 'status-warn' : 'status-good'}">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 pb-3.5 border-b border-white/10">
+                      <div class="flex items-center gap-3 w-full md:flex-1 min-w-0">
+                        <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${warn ? 'bg-[#ef4444]/15 border border-[#ef4444]/40 text-[#f87171]' : 'bg-[#0ea5e9]/15 border border-[#38bdf8]/40 text-[#38bdf8]'}">
+                          ${ICONS[sub.icon] || ICONS.book}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap min-w-0">
+                              <h3 class="text-lg sm:text-xl font-bold text-white truncate">${esc(sub.name)}</h3>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${warn ? 'bg-[#ef4444]/20 text-[#fca5a5] border border-[#ef4444]/40' : 'bg-[#22c55e]/20 text-[#86efac] border border-[#22c55e]/40'}">
+                                ${warn ? 'মনোযোগ দরকার' : 'সঠিক পথে'}
+                              </span>
+                            </div>
+                            ${noteBtnHtml('subject', sub.id, !!((sub.note && sub.note.trim()) || (sub.noteImages && sub.noteImages.length)))}
+                          </div>
+                          <p class="text-xs text-[#8fa6c2] mt-0.5">মোট অধ্যায়: ${fmtNum(sub.chapters.length)} টি</p>
+                        </div>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2">
+                        <!-- Separate Box 1: Total Topics Studied -->
+                        <div class="rounded-xl bg-[#040b16]/85 border border-[#38bdf8]/25 px-3 py-1.5 min-w-[120px]">
+                          <div class="text-[10px] text-[#8fa6c2]">মোট পড়া হয়েছে</div>
+                          <div class="text-sm sm:text-base font-extrabold text-white">
+                            ${fmtNum(s.done)} / ${fmtNum(s.total)} <span class="text-[11px] font-normal text-[#8fa6c2]">টপিক</span>
+                          </div>
+                        </div>
+
+                        <!-- Separate Box 2: Percentage -->
+                        <div class="rounded-xl bg-[#040b16]/85 border ${warn ? 'border-[#ef4444]/45' : 'border-[#22c55e]/40'} px-3 py-1.5 flex items-center gap-2 min-w-[110px]">
+                          <div class="relative w-8 h-8 shrink-0">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 44 44">
+                              <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="5"></circle>
+                              <circle class="ring-anim" cx="22" cy="22" r="18" fill="none" stroke="${warn ? '#ef4444' : '#22c55e'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${miniCirc}" stroke-dashoffset="${dashOffset}"></circle>
+                            </svg>
+                          </div>
+                          <div>
+                            <div class="text-[10px] text-[#8fa6c2]">শতকরা হার</div>
+                            <div class="text-sm sm:text-base font-extrabold leading-tight ${warn ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(s.pct)}%</div>
+                          </div>
+                        </div>
+
+                        <div class="flex items-center gap-1">
+                          <button type="button" data-edit-subject="${sub.id}" class="p-2 rounded-xl text-[#8fa6c2] hover:text-[#7dd3fc] hover:bg-[#0ea5e9]/10 transition" title="বিষয়ের নাম এডিট">✎</button>
+                          <button type="button" data-add-chapter="${sub.id}" class="btn-outline px-2.5 py-2 rounded-xl text-xs font-semibold">+ অধ্যায়</button>
+                          <button type="button" data-del-subject="${sub.id}" class="p-2 rounded-xl text-[#8fa6c2] hover:text-[#f87171] hover:bg-[#ef4444]/10 transition" title="বিষয় মুছুন">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div class="h-full rounded-full bar-anim ${warn ? 'status-warn-bar' : 'status-good-bar'}" style="width: ${s.pct}%"></div>
+                    </div>
+
+                    <!-- Chapters Accordion (Bold Chapter Name + Downward Arrow) -->
+                    <div class="space-y-2">
+                      ${sub.chapters.length === 0
+                        ? `<p class="text-xs sm:text-sm text-[#8fa6c2] text-center py-4 border border-dashed border-[#38bdf8]/25 rounded-xl">কোনো অধ্যায় নেই। “+ অধ্যায়” বাটনে ক্লিক করে যোগ করুন।</p>`
+                        : sub.chapters.map(ch => {
+                            const cs = chapterStats(ch);
+                            const chWarn = isAlert(cs.pct);
+                            const isOpen = !!state.expandedChapters[ch.id];
+                            return `
+                              <div class="accordion-item rounded-xl border transition ${isOpen ? 'open' : ''} ${chWarn ? 'border-[#ef4444]/35 bg-[#071222]/90' : 'border-[#38bdf8]/22 bg-[#071528]/85'}">
+                                <div class="flex items-center justify-between gap-2.5 px-3.5 py-3 cursor-pointer select-none" data-toggle-ch="${ch.id}">
+                                  <div class="flex items-center gap-2 min-w-0">
+                                    <span class="font-bold text-[15px] sm:text-base text-white truncate">${esc(ch.name)}</span>
+                                    <svg class="accordion-arrow w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${chWarn ? 'text-[#f87171]' : 'text-[#38bdf8]'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                      <path d="m6 9 6 6 6-6"/>
+                                    </svg>
+                                  </div>
+                                  <div class="flex items-center gap-2.5 shrink-0">
+                                    <div class="hidden sm:block w-20 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                      <div class="h-full rounded-full bar-anim ${chWarn ? 'status-warn-bar' : 'status-good-bar'}" style="width: ${cs.pct}%"></div>
+                                    </div>
+                                    <span class="px-2 py-0.5 rounded-lg text-xs font-bold border ${chWarn ? 'bg-[#ef4444]/15 border-[#ef4444]/35 text-[#fca5a5]' : 'bg-[#0ea5e9]/15 border-[#22c55e]/35 text-[#86efac]'}">
+                                      ${fmtNum(cs.done)}/${fmtNum(cs.total)}
+                                    </span>
+                                    ${noteBtnHtml('chapter', `${sub.id}::${ch.id}`, !!((ch.note && ch.note.trim()) || (ch.noteImages && ch.noteImages.length)))}
+                                  </div>
+                                </div>
+
+                                <div class="accordion-content">
+                                  <div class="accordion-inner">
+                                    <div class="px-3.5 pb-3.5 pt-2 border-t border-white/10 space-y-2">
+                                      <div class="flex items-center justify-between text-xs text-[#8fa6c2] pb-0.5">
+                                        <span>টপিক সম্পন্ন: <strong class="text-white">${fmtNum(cs.done)}/${fmtNum(cs.total)}</strong> (${fmtNum(cs.pct)}%)</span>
+                                        <div class="flex items-center gap-3">
+                                          <button type="button" data-edit-ch="${sub.id}::${ch.id}" class="hover:text-[#7dd3fc] transition">এডিট</button>
+                                          <button type="button" data-del-ch="${sub.id}::${ch.id}" class="hover:text-[#f87171] transition">অধ্যায় মুছুন</button>
+                                        </div>
+                                      </div>
+
+                                      ${ch.topics.map(t => `
+                                        <div class="group flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 border transition ${t.done ? (chWarn ? 'bg-[#ef4444]/10 border-[#ef4444]/25' : 'bg-[#22c55e]/10 border-[#22c55e]/25') : 'bg-[#040d1b]/70 border-transparent hover:border-[#38bdf8]/25'}">
+                                          <label class="flex items-center gap-2.5 flex-1 cursor-pointer min-w-0">
+                                            <input type="checkbox" class="topic-cb ${chWarn ? 'cb-warn' : 'cb-good'}" data-toggle-topic="${sub.id}::${ch.id}::${t.id}" ${t.done ? 'checked' : ''} />
+                                            <span class="text-sm leading-snug ${t.done ? 'line-through text-[#8fa6c2]' : 'text-[#e2e8f0]'}">${esc(t.title)}</span>
+                                          </label>
+                                          <div class="flex items-center gap-1 shrink-0">
+                                            ${noteBtnHtml('topic', `${sub.id}::${ch.id}::${t.id}`, !!((t.note && t.note.trim()) || (t.noteImages && t.noteImages.length)))}
+                                            <button type="button" data-edit-topic="${sub.id}::${ch.id}::${t.id}" class="opacity-65 sm:opacity-0 sm:group-hover:opacity-100 text-[#8fa6c2] hover:text-[#7dd3fc] p-1 transition" title="টপিক এডিট">✎</button>
+                                            <button type="button" data-del-topic="${sub.id}::${ch.id}::${t.id}" class="opacity-65 sm:opacity-0 sm:group-hover:opacity-100 text-[#8fa6c2] hover:text-[#f87171] p-1 transition" title="টপিক মুছুন">
+                                              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                            </button>
+                                          </div>
+                                        </div>
+                                      `).join('')}
+
+                                      <form class="flex items-center gap-2 pt-1.5" data-add-topic-form="${sub.id}::${ch.id}">
+                                        <input type="text" required placeholder="নতুন টপিক লিখুন..." class="flex-1 min-w-0 rounded-lg bg-[#040b16] border border-[#38bdf8]/25 px-3 py-2 text-sm text-white placeholder-[#526987] focus:outline-none focus:border-[#38bdf8]" />
+                                        <button type="submit" class="btn-outline px-3 py-2 rounded-lg text-xs font-semibold shrink-0">+ যোগ</button>
+                                      </form>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            `;
+                          }).join('')
+                      }
+                    </div>
+                  </article>
+                `;
+              }).join('')
+          }
+        </section>
+      `;
+    }
+
+    function renderPlanView() {
+      const scopeTasks = state.tasks.filter(t => t.scope === state.planScope);
+      const doneHrs = scopeTasks.filter(t => t.done).reduce((a, b) => a + Number(b.hours || 0), 0);
+      const totalHrs = scopeTasks.reduce((a, b) => a + Number(b.hours || 0), 0);
+      const pct = totalHrs === 0 ? 0 : Math.round((doneHrs / totalHrs) * 100);
+      const warn = isAlert(pct);
+      const circ = 163.36;
+      const offset = circ - (circ * pct) / 100;
+
+      return `
+        <section class="max-w-3xl mx-auto space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <h2 class="text-xl sm:text-2xl font-bold text-white">পড়ার পরিকল্পনা</h2>
+            <div class="flex items-center gap-1 glass p-1 rounded-xl">
+              <button type="button" data-plan-scope="today" class="pill-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#8fa6c2] ${state.planScope === 'today' ? 'active' : ''}">আজ</button>
+              <button type="button" data-plan-scope="week" class="pill-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#8fa6c2] ${state.planScope === 'week' ? 'active' : ''}">এই সপ্তাহ</button>
+              <button type="button" data-plan-scope="month" class="pill-btn px-3 py-1.5 rounded-lg border border-transparent text-xs font-semibold text-[#8fa6c2] ${state.planScope === 'month' ? 'active' : ''}">এই মাস</button>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 flex items-center gap-4 ${warn ? 'status-warn' : 'status-good'}">
+            <div class="relative w-14 h-14 shrink-0">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"></circle>
+                <circle class="ring-anim" cx="32" cy="32" r="26" fill="none" stroke="${warn ? '#ef4444' : '#22c55e'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">${fmtNum(pct)}%</div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs text-[#8fa6c2]">সময় লক্ষ্য অগ্রগতি</div>
+              <div class="text-lg sm:text-xl font-bold text-white">${fmtNum(doneHrs)} / ${fmtNum(totalHrs)} ঘণ্টা</div>
+              <div class="w-full h-2 rounded-full bg-white/10 mt-1.5 overflow-hidden">
+                <div class="h-full rounded-full bar-anim ${warn ? 'status-warn-bar' : 'status-good-bar'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${scopeTasks.length === 0
+              ? `<div class="glass rounded-2xl p-8 text-center text-[#8fa6c2] text-sm">এই সময়ের জন্য কোনো টাস্ক নেই।</div>`
+              : scopeTasks.map(tk => {
+                  const sub = state.subjects.find(s => s.id === tk.subjectId);
+                  const badge = tk.priority === 'high' ? 'bg-[#ef4444]/15 text-[#fca5a5] border-[#ef4444]/35'
+                    : tk.priority === 'medium' ? 'bg-[#0ea5e9]/15 text-[#7dd3fc] border-[#38bdf8]/35'
+                    : 'bg-[#22c55e]/15 text-[#86efac] border-[#22c55e]/35';
+                  const pLabel = tk.priority === 'high' ? 'বেশি' : tk.priority === 'medium' ? 'মাঝারি' : 'কম';
+                  return `
+                    <div class="glass rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                      <label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">
+                        <input type="checkbox" class="topic-cb cb-good" data-toggle-task="${tk.id}" ${tk.done ? 'checked' : ''} />
+                        <div class="min-w-0">
+                          <div class="font-semibold text-sm ${tk.done ? 'line-through text-[#8fa6c2]' : 'text-white'} truncate">${esc(tk.title)}</div>
+                          <div class="text-xs text-[#8fa6c2] flex flex-wrap items-center gap-2 mt-0.5">
+                            <span>${sub ? esc(sub.name) : 'সাধারণ'}</span>
+                            <span>• ${fmtNum(tk.hours)} ঘণ্টা</span>
+                            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${badge}">${pLabel}</span>
+                          </div>
+                        </div>
+                      </label>
+                      <button type="button" data-del-task="${tk.id}" class="text-[#8fa6c2] hover:text-[#f87171] p-1.5 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                  `;
+                }).join('')
+            }
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="openAddTaskBtn" class="btn-gradient py-3 rounded-2xl text-sm flex items-center justify-center gap-2">+ নতুন টাস্ক</button>
+            <button type="button" id="openRemFromPlanBtn" class="btn-outline py-3 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2">⏰ রিমাইন্ডার সেট করুন</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function getExamStatsFor(predicate) {
+      const list = (state.examHistory || []).filter(predicate);
+      if (!list.length) return { count: 0, avgPct: null };
+      const avg = Math.round(list.reduce((a, b) => a + b.pct, 0) / list.length);
+      return { count: list.length, avgPct: avg };
+    }
+
+    function renderAnalyticsView() {
+      const overall = overallStats();
+      const overallWarn = isAlert(overall.pct);
+      const warnSubjects = state.subjects.filter(s => isAlert(subjectStats(s).pct));
+      const strongSubjects = state.subjects.filter(s => !isAlert(subjectStats(s).pct));
+      const overallExam = getExamStatsFor(() => true);
+      const remainingTotal = Math.max(0, overall.total - overall.done);
+
+      return `
+        <section class="space-y-4">
+          <!-- Overall Smart Report Card -->
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-4 ${overallWarn ? 'status-warn' : 'status-good'}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">স্মার্ট স্টাডি রিপোর্ট (Overall)</h2>
+                <p class="text-xs text-[#8fa6c2] mt-0.5">সব বিষয়ের অগ্রগতি, দুর্বল দিক ও পরীক্ষার ফলাফল এক নজরে</p>
+              </div>
+              <button type="button" id="generateAiReportBtn" class="btn-gradient px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                <span>✨ AI রিপোর্ট</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="rounded-xl bg-[#040b16]/75 border border-white/10 p-3">
+                <div class="text-[11px] text-[#8fa6c2]">সামগ্রিক অগ্রগতি</div>
+                <div class="text-xl font-extrabold ${overallWarn ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(overall.pct)}%</div>
+                <div class="text-[10px] text-[#8fa6c2]">${fmtNum(overall.done)}/${fmtNum(overall.total)} টপিক</div>
+              </div>
+              <div class="rounded-xl bg-[#040b16]/75 border border-white/10 p-3">
+                <div class="text-[11px] text-[#8fa6c2]">বাকি টপিক</div>
+                <div class="text-xl font-extrabold text-white">${fmtNum(remainingTotal)}</div>
+                <div class="text-[10px] text-[#8fa6c2]">${fmtNum(state.subjects.length)} টি বিষয়</div>
+              </div>
+              <div class="rounded-xl bg-[#040b16]/75 border border-white/10 p-3">
+                <div class="text-[11px] text-[#8fa6c2]">দুর্বল বিষয় (&lt;${fmtNum(70)}%)</div>
+                <div class="text-xl font-extrabold ${warnSubjects.length ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(warnSubjects.length)}</div>
+                <div class="text-[10px] text-[#8fa6c2] truncate">${warnSubjects.length ? warnSubjects.map(s => esc(s.name)).join(', ') : 'সব ঠিক আছে!'}</div>
+              </div>
+              <div class="rounded-xl bg-[#040b16]/75 border border-white/10 p-3">
+                <div class="text-[11px] text-[#8fa6c2]">MCQ গড় স্কোর</div>
+                <div class="text-xl font-extrabold text-[#7dd3fc]">${overallExam.avgPct !== null ? fmtNum(overallExam.avgPct) + '%' : '—'}</div>
+                <div class="text-[10px] text-[#8fa6c2]">${fmtNum(overallExam.count)} টি পরীক্ষা</div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#040b16]/75 border border-white/10 p-3.5 text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
+              ${warnSubjects.length > 0
+                ? `💡 <strong>পরামর্শ:</strong> <strong>${warnSubjects.map(s => esc(s.name)).join(', ')}</strong> বিষয়ে মনোযোগ বাড়াতে হবে। লাল সতর্কতা সরাতে প্রতিদিন এই বিষয়গুলো থেকে কমপক্ষে ২টি টপিক শেষ করো ও MCQ পরীক্ষা দাও।`
+                : `🎉 <strong>অসাধারণ!</strong> তোমার প্রতিটি বিষয়ই ${fmtNum(70)}% বা তার বেশি সম্পন্ন হয়েছে (${strongSubjects.length} টি সবুজ)। এখন রিভিশন ও MCQ পরীক্ষায় ফোকাস করো!`
+              }
+            </div>
+
+            ${state.aiReportText ? `
+              <div id="aiReportBox" class="rounded-xl bg-[#0ea5e9]/10 border border-[#38bdf8]/40 p-3.5 text-xs sm:text-sm text-[#e0f2fe] whitespace-pre-line leading-relaxed">
+                <div class="text-[11px] font-bold text-[#7dd3fc] mb-1.5">✨ AI পার্সোনালাইজড বিশ্লেষণ</div>
+                ${esc(state.aiReportText)}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="glass rounded-2xl p-4 sm:p-5 lg:col-span-7">
+              <h3 class="text-base font-bold text-white mb-3">অধ্যায়ভিত্তিক অগ্রগতি গ্রাফ</h3>
+              <div class="relative h-56"><canvas id="analyticsLineChart"></canvas></div>
+            </div>
+            <div class="glass rounded-2xl p-4 sm:p-5 lg:col-span-5 flex flex-col">
+              <h3 class="text-base font-bold text-white mb-3">বিষয়ভিত্তিক পারফরম্যান্স</h3>
+              <div class="relative h-48 mb-2"><canvas id="analyticsDonutChart"></canvas></div>
+              <div class="space-y-1 text-xs">
+                ${state.subjects.map(sub => {
+                  const s = subjectStats(sub);
+                  const w = isAlert(s.pct);
+                  return `<div class="flex items-center justify-between"><span class="flex items-center gap-2 text-[#e2e8f0]"><span class="w-2.5 h-2.5 rounded-full ${w ? 'bg-[#ef4444]' : 'bg-[#22c55e]'}"></span>${esc(sub.name)}</span><span class="font-bold ${w ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(s.pct)}% (${fmtNum(s.done)}/${fmtNum(s.total)})</span></div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Subject Collapsible Reports (with Chapter-wise Report inside!) -->
+          <div class="space-y-3">
+            <h3 class="text-base sm:text-lg font-bold text-white px-1">বিষয়ভিত্তিক ও অধ্যায়ভিত্তিক রিপোর্ট</h3>
+            ${state.subjects.map(sub => {
+              const s = subjectStats(sub);
+              const w = isAlert(s.pct);
+              const ex = getExamStatsFor(h => h.subjectId === sub.id);
+              const remain = Math.max(0, s.total - s.done);
+              return `
+                <div class="accordion-item glass rounded-2xl overflow-hidden ${w ? 'status-warn' : 'status-good'}">
+                  <button type="button" data-toggle-report="${sub.id}" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left select-none">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${w ? 'bg-[#ef4444]/15 text-[#f87171]' : 'bg-[#0ea5e9]/15 text-[#38bdf8]'}">
+                        ${ICONS[sub.icon] || ICONS.book}
+                      </span>
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm sm:text-base text-white truncate">${esc(sub.name)}</div>
+                        <div class="text-[11px] text-[#8fa6c2]">
+                          ${fmtNum(s.done)}/${fmtNum(s.total)} টপিক • বাকি ${fmtNum(remain)} টি${ex.avgPct !== null ? ` • MCQ: ${fmtNum(ex.avgPct)}%` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                      <span class="text-sm font-extrabold ${w ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(s.pct)}%</span>
+                      <svg class="accordion-arrow w-5 h-5 text-[#38bdf8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </button>
+                  <div class="accordion-content">
+                    <div class="accordion-inner">
+                      <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-white/10 space-y-2.5">
+                        ${sub.chapters.length === 0
+                          ? `<p class="text-xs text-[#8fa6c2] py-2">এই বিষয়ে কোনো অধ্যায় নেই।</p>`
+                          : sub.chapters.map(ch => {
+                              const cs = chapterStats(ch);
+                              const cw = isAlert(cs.pct);
+                              const chEx = getExamStatsFor(h => h.chapterId === ch.id);
+                              const statusTxt = cs.pct === 100 ? 'সম্পন্ন ✓' : cw ? 'রিভিশন দরকার' : 'ভালো অগ্রগতি';
+                              return `
+                                <div class="rounded-xl bg-[#040b16]/75 border ${cw ? 'border-[#ef4444]/30' : 'border-[#22c55e]/25'} p-3 space-y-1.5">
+                                  <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-xs sm:text-sm text-white truncate">${esc(ch.name)}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${cs.pct === 100 ? 'bg-[#22c55e]/20 text-[#86efac]' : cw ? 'bg-[#ef4444]/20 text-[#fca5a5]' : 'bg-[#0ea5e9]/20 text-[#7dd3fc]'}">${statusTxt}</span>
+                                  </div>
+                                  <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                    <div class="h-full rounded-full bar-anim ${cw ? 'status-warn-bar' : 'status-good-bar'}" style="width:${cs.pct}%"></div>
+                                  </div>
+                                  <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8fa6c2]">
+                                    <span>টপিক: <strong class="text-white">${fmtNum(cs.done)}/${fmtNum(cs.total)}</strong> (${fmtNum(cs.pct)}%)</span>
+                                    <span>${chEx.avgPct !== null ? `MCQ গড়: ${fmtNum(chEx.avgPct)}% (${fmtNum(chEx.count)}টি)` : 'এখনো MCQ পরীক্ষা দেওয়া হয়নি'}</span>
+                                  </div>
+                                </div>
+                              `;
+                            }).join('')
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- MCQ Exams State & Renderer ---
+    let examConfig = { subjectId: 'all', chapterId: 'all', topicId: 'all', count: 5, mins: 5 };
+    let activeExam = null; // { questions, answers, startedAt, endAt, timerId, submitted, subjectId, chapterId, topicId, title }
+    let examClockInt = null;
+
+    function stopExamClock() {
+      if (examClockInt) { clearInterval(examClockInt); examClockInt = null; }
+    }
+
+    function getFilteredMcqs() {
+      return (state.mcqBank || []).filter(q => {
+        if (examConfig.subjectId !== 'all' && q.subjectId !== examConfig.subjectId) return false;
+        if (examConfig.chapterId !== 'all' && q.chapterId !== examConfig.chapterId) return false;
+        if (examConfig.topicId !== 'all' && q.topicId !== examConfig.topicId) return false;
+        return true;
+      });
+    }
+
+    function startMcqExamWith(questions, titleLabel) {
+      stopExamClock();
+      const mins = Math.max(1, Number(examConfig.mins || 5));
+      activeExam = {
+        questions,
+        answers: {},
+        submitted: false,
+        title: titleLabel,
+        subjectId: examConfig.subjectId,
+        chapterId: examConfig.chapterId,
+        topicId: examConfig.topicId,
+        endAt: Date.now() + mins * 60 * 1000
+      };
+      examClockInt = setInterval(() => {
+        if (!activeExam || activeExam.submitted) { stopExamClock(); return; }
+        const leftSec = Math.max(0, Math.floor((activeExam.endAt - Date.now()) / 1000));
+        const el = document.getElementById('examTimerText');
+        if (el) el.textContent = formatClock(leftSec);
+        if (leftSec === 0) submitActiveExam();
+      }, 400);
+      renderAll();
+    }
+
+    function submitActiveExam() {
+      if (!activeExam || activeExam.submitted) return;
+      stopExamClock();
+      activeExam.submitted = true;
+      const total = activeExam.questions.length;
+      let correct = 0;
+      activeExam.questions.forEach((q, idx) => {
+        if (activeExam.answers[idx] === q.ans) correct++;
+      });
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      state.examHistory = state.examHistory || [];
+      state.examHistory.unshift({
+        id: uid('ex'),
+        date: getDateStr(0),
+        title: activeExam.title,
+        subjectId: activeExam.subjectId,
+        chapterId: activeExam.chapterId,
+        topicId: activeExam.topicId,
+        correct, total, pct
+      });
+      if (state.examHistory.length > 40) state.examHistory.length = 40;
+      recordStudyActivity();
+      saveState();
+      renderAll();
+      showToast(`পরীক্ষা শেষ! স্কোর: ${fmtNum(correct)}/${fmtNum(total)} (${fmtNum(pct)}%)`);
+    }
+
+    async function callGeminiAPI(promptText) {
+      const key = (state.geminiApiKey || '').trim();
+      if (!key) {
+        showToast('প্রথমে সেটিংস থেকে তোমার Gemini API Key বসাও!');
+        return null;
+      }
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+      });
+      if (!res.ok) throw new Error('API request failed');
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    function renderExamsView() {
+      if (activeExam) {
+        const total = activeExam.questions.length;
+        const leftSec = activeExam.submitted ? 0 : Math.max(0, Math.floor((activeExam.endAt - Date.now()) / 1000));
+        let correct = 0;
+        if (activeExam.submitted) {
+          activeExam.questions.forEach((q, idx) => { if (activeExam.answers[idx] === q.ans) correct++; });
+        }
+        const pct = total ? Math.round((correct / total) * 100) : 0;
+        const warn = isAlert(pct);
+
+        return `
+          <section class="max-w-3xl mx-auto space-y-4">
+            <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs text-[#7dd3fc] font-semibold">MCQ পরীক্ষা</div>
+                <h2 class="text-base sm:text-lg font-bold text-white truncate">${esc(activeExam.title)}</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                ${!activeExam.submitted ? `<span id="examTimerText" class="px-3 py-1.5 rounded-xl bg-[#040b16] border border-[#38bdf8]/40 text-sm font-extrabold text-[#7dd3fc]">${formatClock(leftSec)}</span>` : ''}
+                <button type="button" id="exitExamBtn" class="btn-outline px-3 py-1.5 rounded-xl text-xs font-semibold">বের হও</button>
+              </div>
+            </div>
+
+            ${activeExam.submitted ? `
+              <div class="glass rounded-2xl p-5 text-center space-y-2 ${warn ? 'status-warn' : 'status-good'}">
+                <div class="text-3xl sm:text-4xl font-extrabold ${warn ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(correct)} / ${fmtNum(total)} (${fmtNum(pct)}%)</div>
+                <p class="text-xs sm:text-sm text-[#cbd5e1]">${warn ? 'আরেকটু রিভিশন দিয়ে আবার পরীক্ষা দাও—তুমি পারবে!' : 'দারুণ ফলাফল! চালিয়ে যাও 🎉'}</p>
+              </div>
+            ` : ''}
+
+            <div class="space-y-3">
+              ${activeExam.questions.map((q, idx) => {
+                const chosen = activeExam.answers[idx];
+                return `
+                  <div class="glass rounded-2xl p-4 space-y-3">
+                    <div class="text-sm sm:text-base font-bold text-white">${fmtNum(idx + 1)}. ${esc(q.q)}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${q.opts.map((opt, oi) => {
+                        let cls = 'bg-[#040b16]/80 border-white/15 text-[#e2e8f0] hover:border-[#38bdf8]/50';
+                        if (!activeExam.submitted && chosen === oi) cls = 'bg-[#0ea5e9]/25 border-[#38bdf8] text-white';
+                        if (activeExam.submitted) {
+                          if (oi === q.ans) cls = 'bg-[#22c55e]/20 border-[#22c55e] text-[#bbf7d0]';
+                          else if (chosen === oi && oi !== q.ans) cls = 'bg-[#ef4444]/20 border-[#ef4444] text-[#fecaca]';
+                        }
+                        return `<button type="button" data-exam-opt="${idx}::${oi}" ${activeExam.submitted ? 'disabled' : ''} class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition ${cls}">${esc(opt)}</button>`;
+                      }).join('')}
+                    </div>
+                    ${activeExam.submitted && q.exp ? `<div class="text-xs text-[#7dd3fc] bg-[#0ea5e9]/10 border border-[#38bdf8]/25 rounded-xl px-3 py-2">💡 ${esc(q.exp)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${!activeExam.submitted ? `<button type="button" id="submitExamBtn" class="w-full btn-gradient py-3.5 rounded-2xl text-sm sm:text-base">পরীক্ষা জমা দাও ✓</button>` : ''}
+          </section>
+        `;
+      }
+
+      const selSub = state.subjects.find(s => s.id === examConfig.subjectId);
+      const chapters = selSub ? selSub.chapters : [];
+      const selCh = chapters.find(c => c.id === examConfig.chapterId);
+      const topics = selCh ? selCh.topics : [];
+      const matched = getFilteredMcqs();
+
+      return `
+        <section class="max-w-3xl mx-auto space-y-4">
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-4 status-good">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-bold text-white">MCQ পরীক্ষা</h2>
+                <p class="text-xs text-[#8fa6c2] mt-0.5">বিষয়, অধ্যায় বা নির্দিষ্ট টপিক বেছে পরীক্ষা দাও</p>
+              </div>
+              <button type="button" id="openAddMcqBtn" class="btn-outline px-3 py-1.5 rounded-xl text-xs font-semibold">+ প্রশ্ন যোগ</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-[#8fa6c2] mb-1">বিষয়</label>
+                <select id="examSubSelect" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs sm:text-sm text-white">
+                  <option value="all" ${examConfig.subjectId === 'all' ? 'selected' : ''}>সব বিষয়</option>
+                  ${state.subjects.map(s => `<option value="${s.id}" ${examConfig.subjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8fa6c2] mb-1">অধ্যায়</label>
+                <select id="examChSelect" ${!selSub ? 'disabled' : ''} class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs sm:text-sm text-white disabled:opacity-50">
+                  <option value="all" ${examConfig.chapterId === 'all' ? 'selected' : ''}>সব অধ্যায়</option>
+                  ${chapters.map(c => `<option value="${c.id}" ${examConfig.chapterId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8fa6c2] mb-1">টপিক</label>
+                <select id="examTopicSelect" ${!selCh ? 'disabled' : ''} class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs sm:text-sm text-white disabled:opacity-50">
+                  <option value="all" ${examConfig.topicId === 'all' ? 'selected' : ''}>সব টপিক</option>
+                  ${topics.map(t => `<option value="${t.id}" ${examConfig.topicId === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] text-[#8fa6c2] mb-1">প্রশ্ন সংখ্যা</label>
+                <select id="examCountSelect" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs sm:text-sm text-white">
+                  ${[5, 10, 15].map(n => `<option value="${n}" ${examConfig.count === n ? 'selected' : ''}>${fmtNum(n)} টি প্রশ্ন</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-[#8fa6c2] mb-1">সময়সীমা</label>
+                <select id="examMinsSelect" class="w-full rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs sm:text-sm text-white">
+                  ${[5, 10, 15].map(m => `<option value="${m}" ${examConfig.mins === m ? 'selected' : ''}>${fmtNum(m)} মিনিট</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="text-xs text-[#8fa6c2]">
+              এই সিলেকশনে <strong class="text-white">${fmtNum(matched.length)}</strong> টি প্রশ্ন আছে।
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="startExamBtn" class="btn-gradient py-3 rounded-xl text-sm font-bold">▶ পরীক্ষা শুরু করুন</button>
+              <button type="button" id="startAiExamBtn" class="btn-outline py-3 rounded-xl text-sm font-bold border-[#38bdf8]/50 text-[#7dd3fc]">✨ AI দিয়ে প্রশ্ন বানান</button>
+            </div>
+          </div>
+
+          <!-- Recent Exam History -->
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="font-bold text-white text-sm sm:text-base">সাম্প্রতিক পরীক্ষার ফলাফল</h3>
+            ${!(state.examHistory && state.examHistory.length)
+              ? `<p class="text-xs text-[#8fa6c2]">এখনো কোনো পরীক্ষা দেওয়া হয়নি।</p>`
+              : state.examHistory.slice(0, 8).map(h => {
+                  const w = isAlert(h.pct);
+                  return `<div class="rounded-xl bg-[#040b16]/75 border ${w ? 'border-[#ef4444]/30' : 'border-[#22c55e]/30'} px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                    <div class="min-w-0"><div class="font-semibold text-white truncate">${esc(h.title)}</div><div class="text-[11px] text-[#8fa6c2]">${fmtNum(h.date)}</div></div>
+                    <span class="font-extrabold shrink-0 ${w ? 'text-[#f87171]' : 'text-[#4ade80]'}">${fmtNum(h.correct)}/${fmtNum(h.total)} (${fmtNum(h.pct)}%)</span>
+                  </div>`;
+                }).join('')
+            }
+          </div>
+        </section>
+      `;
+    }
+
+
+    function renderSettingsView() {
+      return `
+        <section class="max-w-2xl mx-auto space-y-4">
+          <div class="glass rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-lg text-white shrink-0"
+              style="background: linear-gradient(135deg, #0284c7, #22c55e);">
+              ${esc((state.userName || 'S').slice(0, 1).toUpperCase())}
+            </div>
+            <div class="flex-1 min-w-0">
+              <label class="text-xs text-[#8fa6c2]" for="profileNameInput">তোমার নাম</label>
+              <div class="flex items-center gap-2 mt-1">
+                <input id="profileNameInput" type="text" value="${esc(state.userName)}" class="flex-1 min-w-0 rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#38bdf8]" />
+                <button type="button" id="saveNameBtn" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-semibold">সেভ</button>
+              </div>
+              <label class="block text-xs text-[#8fa6c2] mt-2.5" for="appNameInput">অ্যাপের নাম (হেডারে দেখাবে)</label>
+              <div class="flex items-center gap-2 mt-1">
+                <input id="appNameInput" type="text" value="${esc(state.appName || 'Study Tracker')}" class="flex-1 min-w-0 rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#38bdf8]" />
+                <button type="button" id="saveAppNameBtn" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-semibold">সেভ</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Backup & Restore (crucial for content:// / offline safety!) -->
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="font-bold text-white text-base">ডেটা সংরক্ষণ ও ব্যাকআপ</h3>
+              <p class="text-xs text-[#8fa6c2] mt-0.5 leading-relaxed">
+                ${storageAvailable
+                  ? 'তোমার পরিবর্তনগুলো ব্রাউজারে অটো-সেভ হচ্ছে। অতিরিক্ত নিরাপত্তার জন্য ব্যাকআপ ফাইলও ডাউনলোড করে রাখতে পারো।'
+                  : 'ফোন প্রিভিউ মোডে (content://) অটো-সেভ বন্ধ থাকতে পারে। তাই পরিবর্তনগুলো রাখতে “ব্যাকআপ সেভ” বাটনে ক্লিক করে রাখো।'}
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="exportBackupBtn" class="btn-gradient py-2.5 rounded-xl text-xs sm:text-sm">ব্যাকআপ সেভ (.json)</button>
+              <button type="button" id="importBackupBtn" class="btn-outline py-2.5 rounded-xl text-xs sm:text-sm font-semibold">ব্যাকআপ লোড</button>
+            </div>
+          </div>
+
+          <!-- Liquid Glass Theme Toggle (Clock-style pill switch matched to blue-green theme) -->
+          <div class="glass rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">Liquid Glass</div>
+              <div class="text-xs text-[#8fa6c2]">iOS স্টাইলের স্বচ্ছ ফ্রস্টেড গ্লাস ইফেক্ট</div>
+            </div>
+            <button type="button" id="liquidGlassSwitch" role="switch" aria-checked="${state.liquidGlass ? 'true' : 'false'}" class="m3-switch" aria-label="Toggle Liquid Glass">
+              <span class="m3-switch-knob"></span>
+            </button>
+          </div>
+
+          <!-- Optional AI Personalization Key (Stored privately on this device only) -->
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <div>
+              <div class="font-bold text-white text-sm sm:text-base">✨ AI রিপোর্ট ও MCQ (ঐচ্ছিক)</div>
+              <div class="text-[11px] text-[#8fa6c2] leading-relaxed">প্রতিটি ব্যবহারকারী নিজের ফ্রি Gemini API Key বসালে পার্সোনালাইজড AI রিপোর্ট ও নতুন MCQ তৈরি করতে পারবে (শুধু এই ফোনেই সেভ থাকবে)।</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="geminiKeyInput" type="password" value="${esc(state.geminiApiKey || '')}" placeholder="AIza... (Gemini API Key)" class="flex-1 min-w-0 rounded-xl bg-[#040b16] border border-[#38bdf8]/30 px-3 py-2 text-xs text-white focus:outline-none focus:border-[#38bdf8]" />
+              <button type="button" id="saveGeminiKeyBtn" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0">সেভ</button>
+            </div>
+          </div>
+
+          <!-- Custom Alarm & Timer Ringtone Card -->
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="font-bold text-white text-sm sm:text-base">অ্যালার্ম ও টাইমারের সাউন্ড</h3>
+              <p class="text-[11px] text-[#8fa6c2] mt-0.5 leading-relaxed">ব্রাউজার ফোনের নিজস্ব Clock সাউন্ড সরাসরি পড়তে পারে না। তাই চাইলে তোমার নিজের পছন্দের অডিও (.mp3 / .wav / .ogg) এখানে সেট করে নিতে পারো।</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-[#040b16]/85 border border-[#38bdf8]/25 p-3 space-y-2">
+                <div class="text-xs font-semibold text-[#e0f2fe]">⏰ রিমাইন্ডার সাউন্ড</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <label class="cursor-pointer btn-outline px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">
+                    অডিও নির্বাচন
+                    <input id="customAlarmSoundInput" type="file" accept="audio/*" class="hidden" />
+                  </label>
+                  <button type="button" id="testAlarmSoundBtn" class="btn-outline px-2.5 py-1.5 rounded-lg text-[11px]">টেস্ট</button>
+                  <button type="button" id="clearAlarmSoundBtn" class="px-2 py-1.5 rounded-lg text-[11px] text-[#fca5a5] hover:bg-[#ef4444]/15">ডিফল্ট</button>
+                </div>
+              </div>
+              <div class="rounded-xl bg-[#040b16]/85 border border-[#38bdf8]/25 p-3 space-y-2">
+                <div class="text-xs font-semibold text-[#e0f2fe]">⏱️ টাইমার সাউন্ড</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <label class="cursor-pointer btn-outline px-2.5 py-1.5 rounded-lg text-[11px] font-semibold">
+                    অডিও নির্বাচন
+                    <input id="customTimerSoundInput" type="file" accept="audio/*" class="hidden" />
+                  </label>
+                  <button type="button" id="testTimerSoundBtn" class="btn-outline px-2.5 py-1.5 rounded-lg text-[11px]">টেস্ট</button>
+                  <button type="button" id="clearTimerSoundBtn" class="px-2 py-1.5 rounded-lg text-[11px] text-[#fca5a5] hover:bg-[#ef4444]/15">ডিফল্ট</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reminders Shortcut -->
+          <div class="glass rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-semibold text-white text-sm sm:text-base">রিমাইন্ডার ও নোটিফিকেশন</div>
+              <div class="text-xs text-[#8fa6c2]">মোট ${fmtNum(state.reminders.length)} টি রিমাইন্ডার সেট করা আছে</div>
+            </div>
+            <button type="button" id="openRemFromSettingsBtn" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-semibold">ম্যানেজ করুন</button>
+          </div>
+
+          <!-- Colour Guide -->
+          <div class="glass rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <h3 class="font-bold text-white text-sm sm:text-base">রঙের নির্দেশিকা</h3>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#22c55e] shrink-0"></span><span class="text-[#e2e8f0]"><strong>সবুজ ও নীল:</strong> সঠিক পথে (≥ ${fmtNum(70)}%)</span></div>
+              <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#ef4444] shrink-0"></span><span class="text-[#e2e8f0]"><strong>লাল:</strong> মনোযোগ দরকার (&lt; ${fmtNum(70)}%)</span></div>
+              <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#0ea5e9] shrink-0"></span><span class="text-[#e2e8f0]"><strong>নীল:</strong> সাধারণ তথ্য ও অ্যাকশন</span></div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-semibold text-white text-sm sm:text-base">সংখ্যা ফরম্যাট</div>
+              <div class="text-xs text-[#8fa6c2]">বাংলা (১, ২, ৩) অথবা ইংরেজি (1, 2, 3)</div>
+            </div>
+            <button type="button" id="settingsDigitToggle" class="btn-outline px-4 py-2 rounded-xl text-xs font-semibold">
+              ${state.useBengaliDigits ? 'বাংলা' : 'English'}
+            </button>
+          </div>
+
+          <!-- Developer Profile (Read-Only Collapsible Box) -->
+          <div class="accordion-item glass rounded-2xl border-[#38bdf8]/30 overflow-hidden">
+            <button type="button" data-toggle-dev class="w-full flex items-center justify-between gap-3 px-4 sm:px-5 py-4 text-left select-none">
+              <span class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#38bdf8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Developer</span>
+              </span>
+              <svg class="accordion-arrow w-5 h-5 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 border-t border-white/10 space-y-3.5">
+                  <div class="flex items-center gap-3.5">
+                    <img src="./developer.jpg" alt="Saiyed As Shafin" class="w-16 h-16 rounded-2xl object-cover border-2 border-[#38bdf8]/50 shrink-0 shadow-lg" />
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-base sm:text-lg text-white truncate">Saiyed As Shafin</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <a href="https://www.facebook.com/share/1A36mtZa7B/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition hover:scale-[1.03] bg-[#1877f2]/20 border-[#1877f2]/45 text-[#93c5fd]">Facebook ↗</a>
+                    <a href="https://www.instagram.com/_me_shafin_?dmpr=MW03NXo5b3h5bTUyeA==" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition hover:scale-[1.03] bg-[#e1306c]/20 border-[#e1306c]/45 text-[#f9a8d4]">Instagram ↗</a>
+                    <a href="https://wa.me/S_A_Shafin?s=t" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition hover:scale-[1.03] bg-[#25d366]/20 border-[#25d366]/45 text-[#86efac]">WhatsApp ↗</a>
+                    <a href="https://t.me/S_A_Shafin" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition hover:scale-[1.03] bg-[#0ea5e9]/20 border-[#38bdf8]/45 text-[#7dd3fc]">Telegram ↗</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5 border-[#ef4444]/40 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-semibold text-[#fca5a5] text-sm sm:text-base">সব প্রগ্রেস রিসেট</div>
+              <div class="text-xs text-[#8fa6c2]">ডিফল্ট ডেমো সিলেবাসে ফিরে যাবে</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="startFreshBtn" class="btn-outline px-3 py-2 rounded-xl text-xs font-semibold">ফাঁকা থেকে শুরু</button>
+              <button type="button" id="resetAllBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#ef4444]/20 border border-[#ef4444]/50 text-[#fca5a5] hover:bg-[#ef4444] hover:text-white transition">ডেমো রিসেট</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function initAnalyticsCharts() {
+      if (state.view !== 'analytics' || typeof Chart === 'undefined') return;
+      const lineCanvas = document.getElementById('analyticsLineChart');
+      const donutCanvas = document.getElementById('analyticsDonutChart');
+      if (!lineCanvas || !donutCanvas) return;
+
+      const labels = [], vals = [], ptColors = [];
+      state.subjects.forEach(sub => {
+        sub.chapters.forEach(ch => {
+          const shortName = ch.name.replace(/^অধ্যায়\s*[^\s:]+:\s*/, '').trim();
+          const p = chapterStats(ch).pct;
+          labels.push(shortName.length > 14 ? shortName.slice(0, 14) + '…' : shortName);
+          vals.push(p);
+          ptColors.push(isAlert(p) ? '#ef4444' : '#22c55e');
+        });
+      });
+
+      const ctx = lineCanvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, 'rgba(14, 165, 233, 0.35)');
+      grad.addColorStop(1, 'rgba(34, 197, 94, 0.02)');
+
+      lineChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data: vals, fill: true, backgroundColor: grad,
+            borderColor: '#38bdf8', borderWidth: 2.5, tension: 0.38,
+            pointRadius: 5, pointBackgroundColor: ptColors, pointBorderColor: '#040b16', pointBorderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { min: 0, max: 100, ticks: { stepSize: 25, color: '#8fa6c2', callback: v => `${fmtNum(v)}%` }, grid: { color: 'rgba(56,189,248,0.1)' } },
+            x: { ticks: { color: '#94a3b8', font: { size: 11, family: 'Hind Siliguri, sans-serif' } }, grid: { display: false } }
+          }
+        }
+      });
+
+      donutChart = new Chart(donutCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: state.subjects.map(s => s.name),
+          datasets: [{
+            data: state.subjects.map(s => Math.max(1, subjectStats(s).done)),
+            backgroundColor: state.subjects.map(s => isAlert(subjectStats(s).pct) ? '#ef4444' : '#22c55e'),
+            borderColor: '#0b182a', borderWidth: 3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { display: false } } }
+      });
+    }
+
+    function renderAll() {
+      destroyCharts();
+      updateNavUI();
+      const container = document.getElementById('viewContainer');
+      if (state.view === 'home') {
+        container.innerHTML = renderHomeView();
+        syncBlendScrollMask();
+      } else if (state.view === 'plan') container.innerHTML = renderPlanView();
+      else if (state.view === 'analytics') container.innerHTML = renderAnalyticsView();
+      else if (state.view === 'timer') container.innerHTML = renderTimerView();
+      else if (state.view === 'exams') container.innerHTML = renderExamsView();
+      else container.innerHTML = renderSettingsView();
+      initAnalyticsCharts();
+    }
+
+    // Event Delegation
+    document.addEventListener('click', e => {
+      const closeBtn = e.target.closest('[data-close-modal]');
+      if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+      if (['addSubjectModal', 'addChapterModal', 'addTaskModal', 'reminderModal', 'confirmModal', 'editStreakModal', 'editTargetModal', 'editItemModal', 'notesModal', 'imgLightboxModal', 'addMcqModal'].includes(e.target.id)) {
+        closeModal(e.target.id); return;
+      }
+
+      const viewBtn = e.target.closest('[data-view]');
+      if (viewBtn) { state.view = viewBtn.dataset.view; closeDrawer(); saveState(); renderAll(); return; }
+
+      const filterBtn = e.target.closest('[data-filter-sub]');
+      if (filterBtn) {
+        const id = filterBtn.dataset.filterSub;
+        state.selectedSubjectId = state.selectedSubjectId === id && id !== 'all' ? 'all' : id;
+        saveState(); renderAll(); return;
+      }
+
+      const rmImgBtn = e.target.closest('[data-remove-note-img]');
+      if (rmImgBtn) {
+        const idx = Number(rmImgBtn.dataset.removeNoteImg);
+        activeNoteImages.splice(idx, 1);
+        renderNoteImagesPreview();
+        return;
+      }
+      const prevImg = e.target.closest('[data-preview-img]');
+      if (prevImg) {
+        const idx = Number(prevImg.dataset.previewImg);
+        const src = activeNoteImages[idx];
+        if (src) {
+          document.getElementById('imgLightboxSrc').src = src;
+          openModal('imgLightboxModal');
+        }
+        return;
+      }
+      const noteBtn = e.target.closest('[data-open-note]');
+      if (noteBtn) {
+        e.stopPropagation();
+        const parts = noteBtn.dataset.openNote.split('::');
+        const type = parts[0];
+        if (type === 'subject') {
+          const sub = state.subjects.find(x => x.id === parts[1]);
+          if (!sub) return;
+          openNoteEditor('বিষয়', sub.name, sub.note || '', sub.noteImages || [], (val, imgs) => {
+            sub.note = val; sub.noteImages = imgs; saveState(); renderAll(); showToast('নোট সেভ হয়েছে');
+          });
+        } else if (type === 'chapter') {
+          const sub = state.subjects.find(x => x.id === parts[1]);
+          const ch = sub ? sub.chapters.find(c => c.id === parts[2]) : null;
+          if (!ch) return;
+          openNoteEditor('অধ্যায়', ch.name, ch.note || '', ch.noteImages || [], (val, imgs) => {
+            ch.note = val; ch.noteImages = imgs; saveState(); renderAll(); showToast('নোট সেভ হয়েছে');
+          });
+        } else if (type === 'topic') {
+          const sub = state.subjects.find(x => x.id === parts[1]);
+          const ch = sub ? sub.chapters.find(c => c.id === parts[2]) : null;
+          const t = ch ? ch.topics.find(x => x.id === parts[3]) : null;
+          if (!t) return;
+          openNoteEditor('টপিক', t.title, t.note || '', t.noteImages || [], (val, imgs) => {
+            t.note = val; t.noteImages = imgs; saveState(); renderAll(); showToast('নোট সেভ হয়েছে');
+          });
+        }
+        return;
+      }
+      const toggleCh = e.target.closest('[data-toggle-ch]');
+      if (toggleCh) {
+        const id = toggleCh.dataset.toggleCh;
+        state.expandedChapters[id] = !state.expandedChapters[id];
+        saveState(); renderAll(); return;
+      }
+
+      const iconBtn = e.target.closest('[data-icon-key]');
+      if (iconBtn) { selectedIcon = iconBtn.dataset.iconKey; renderIconPicker(); return; }
+
+      const prioBtn = e.target.closest('[data-priority]');
+      if (prioBtn) {
+        selectedPriority = prioBtn.dataset.priority;
+        document.querySelectorAll('[data-priority]').forEach(b => {
+          const active = b.dataset.priority === selectedPriority;
+          b.className = `py-2 rounded-xl border text-xs font-semibold ${active ? 'border-[#38bdf8] bg-[#0ea5e9]/25 text-white' : 'border-[#38bdf8]/25 text-[#cbd5e1]'}`;
+        });
+        return;
+      }
+
+      const planScopeBtn = e.target.closest('[data-plan-scope]');
+      if (planScopeBtn) { state.planScope = planScopeBtn.dataset.planScope; saveState(); renderAll(); return; }
+
+      const addChBtn = e.target.closest('[data-add-chapter]');
+      if (addChBtn) {
+        document.getElementById('targetSubId').value = addChBtn.dataset.addChapter;
+        document.getElementById('newChName').value = '';
+        document.getElementById('newChTopics').value = '';
+        openModal('addChapterModal'); return;
+      }
+
+      const delSubBtn = e.target.closest('[data-del-subject]');
+      if (delSubBtn) {
+        const id = delSubBtn.dataset.delSubject;
+        const sub = state.subjects.find(s => s.id === id);
+        if (!sub) return;
+        askConfirm('বিষয় মুছবেন?', `“${sub.name}” এবং এর সব অধ্যায় ও টপিক মুছে ফেলতে চান?`, () => {
+          state.subjects = state.subjects.filter(s => s.id !== id);
+          if (state.selectedSubjectId === id) state.selectedSubjectId = 'all';
+          saveState(); renderAll(); showToast('বিষয়টি মুছে ফেলা হয়েছে');
+        });
+        return;
+      }
+
+      const delChBtn = e.target.closest('[data-del-ch]');
+      if (delChBtn) {
+        const [subId, chId] = delChBtn.dataset.delCh.split('::');
+        const sub = state.subjects.find(s => s.id === subId);
+        const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+        if (!sub || !ch) return;
+        askConfirm('অধ্যায় মুছবেন?', `“${ch.name}” এবং এর সব টপিক মুছে ফেলতে চান?`, () => {
+          sub.chapters = sub.chapters.filter(c => c.id !== chId);
+          delete state.expandedChapters[chId];
+          saveState(); renderAll(); showToast('অধ্যায়টি মুছে ফেলা হয়েছে');
+        });
+        return;
+      }
+
+      const delTopicBtn = e.target.closest('[data-del-topic]');
+      if (delTopicBtn) {
+        const [subId, chId, tId] = delTopicBtn.dataset.delTopic.split('::');
+        const sub = state.subjects.find(s => s.id === subId);
+        const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+        if (!ch) return;
+        ch.topics = ch.topics.filter(t => t.id !== tId);
+        saveState(); renderAll(); showToast('টপিক মুছে ফেলা হয়েছে'); return;
+      }
+
+      const delTaskBtn = e.target.closest('[data-del-task]');
+      if (delTaskBtn) {
+        state.tasks = state.tasks.filter(t => t.id !== delTaskBtn.dataset.delTask);
+        saveState(); renderAll(); showToast('টাস্ক মুছে ফেলা হয়েছে'); return;
+      }
+
+      const delRemBtn = e.target.closest('[data-del-rem]');
+      if (delRemBtn) {
+        state.reminders = state.reminders.filter(r => r.id !== delRemBtn.dataset.delRem);
+        saveState(); renderReminderList(); showToast('রিমাইন্ডার মুছে ফেলা হয়েছে'); return;
+      }
+
+      const icsRemBtn = e.target.closest('[data-ics-rem]');
+      if (icsRemBtn) {
+        const rem = state.reminders.find(r => r.id === icsRemBtn.dataset.icsRem);
+        if (rem) downloadICS(rem);
+        return;
+      }
+
+      if (e.target.closest('#expandAllBtn')) {
+        state.subjects.forEach(s => s.chapters.forEach(ch => { state.expandedChapters[ch.id] = true; }));
+        saveState(); renderAll(); return;
+      }
+      if (e.target.closest('#collapseAllBtn')) {
+        state.expandedChapters = {}; saveState(); renderAll(); return;
+      }
+      if (e.target.closest('#emptyAddSubBtn')) {
+        selectedIcon = 'book'; renderIconPicker(); openModal('addSubjectModal'); return;
+      }
+      if (e.target.closest('#openAddTaskBtn')) {
+        const sel = document.getElementById('taskSubjectSelect');
+        sel.innerHTML = state.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+        document.getElementById('taskTitleInput').value = '';
+        document.getElementById('taskScopeSelect').value = state.planScope;
+        openModal('addTaskModal'); return;
+      }
+      if (e.target.closest('#testAlarmSoundBtn')) { triggerAlarmAlert('টেস্ট অ্যালার্ম ⏰', 'এটি তোমার রিমাইন্ডার সাউন্ড!', 'alarm'); return; }
+      if (e.target.closest('#testTimerSoundBtn')) { triggerAlarmAlert('টেস্ট টাইমার ⏱️', 'এটি তোমার টাইমার সাউন্ড!', 'timer'); return; }
+      if (e.target.closest('#clearAlarmSoundBtn')) { saveSoundToIDB('custom_alarm_sound', ''); stopAlarmSound(); showToast('রিমাইন্ডারে ডিফল্ট সাউন্ড সেট হয়েছে'); return; }
+      if (e.target.closest('#clearTimerSoundBtn')) { saveSoundToIDB('custom_timer_sound', ''); stopAlarmSound(); showToast('টাইমারে ডিফল্ট সাউন্ড সেট হয়েছে'); return; }
+      if (e.target.closest('#openRemFromPlanBtn') || e.target.closest('#openRemFromSettingsBtn')) {
+        document.getElementById('remDateInput').value = todayStr;
+        renderReminderList(); openModal('reminderModal'); return;
+      }
+      const devToggle = e.target.closest('[data-toggle-dev]');
+      if (devToggle) {
+        const box = devToggle.closest('.accordion-item');
+        if (box) box.classList.toggle('open');
+        return;
+      }
+      if (e.target.closest('#saveAppNameBtn')) {
+        const val = document.getElementById('appNameInput').value.trim();
+        if (val) { state.appName = val; saveState(); renderAll(); showToast('অ্যাপের নাম সংরক্ষণ হয়েছে'); }
+        return;
+      }
+      if (e.target.closest('#saveNameBtn')) {
+        const val = document.getElementById('profileNameInput').value.trim();
+        if (val) { state.userName = val; saveState(); renderAll(); showToast('নাম সংরক্ষণ হয়েছে'); }
+        return;
+      }
+      if (e.target.closest('#settingsDigitToggle')) {
+        state.useBengaliDigits = !state.useBengaliDigits; saveState(); renderAll(); return;
+      }
+      if (e.target.closest('#exportBackupBtn')) {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `study_tracker_backup_${todayStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
+        return;
+      }
+      if (e.target.closest('#importBackupBtn')) {
+        document.getElementById('importJsonInput').click(); return;
+      }
+      if (e.target.closest('#bannerExportBtn')) {
+        const exportBtn = document.getElementById('exportBackupBtn');
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `study_tracker_backup_${todayStr}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url); showToast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে'); return;
+      }
+      if (e.target.closest('#openEditStreakBtn')) {
+        document.getElementById('editStreakInput').value = state.streak;
+        openModal('editStreakModal'); return;
+      }
+      if (e.target.closest('#openEditTargetBtn')) {
+        document.getElementById('editGoalHoursInput').value = state.dailyGoalHours;
+        document.getElementById('editTodayDoneInput').value = state.studyTodayOffset || 0;
+        openModal('editTargetModal'); return;
+      }
+      const editSubBtn = e.target.closest('[data-edit-subject]');
+      if (editSubBtn) {
+        const sub = state.subjects.find(x => x.id === editSubBtn.dataset.editSubject);
+        if (!sub) return;
+        openEditItem('বিষয়ের নাম পরিবর্তন', sub.name, val => { sub.name = val; saveState(); renderAll(); showToast('বিষয়ের নাম আপডেট হয়েছে'); });
+        return;
+      }
+      const editChBtn = e.target.closest('[data-edit-ch]');
+      if (editChBtn) {
+        const [subId, chId] = editChBtn.dataset.editCh.split('::');
+        const sub = state.subjects.find(x => x.id === subId);
+        const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+        if (!ch) return;
+        openEditItem('অধ্যায়ের নাম পরিবর্তন', ch.name, val => { ch.name = val; saveState(); renderAll(); showToast('অধ্যায়ের নাম আপডেট হয়েছে'); });
+        return;
+      }
+      const editTopicBtn = e.target.closest('[data-edit-topic]');
+      if (editTopicBtn) {
+        const [subId, chId, tId] = editTopicBtn.dataset.editTopic.split('::');
+        const sub = state.subjects.find(x => x.id === subId);
+        const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+        const t = ch ? ch.topics.find(x => x.id === tId) : null;
+        if (!t) return;
+        openEditItem('টপিকের নাম পরিবর্তন', t.title, val => { t.title = val; saveState(); renderAll(); showToast('টপিক আপডেট হয়েছে'); });
+        return;
+      }
+      if (e.target.closest('#startFreshBtn')) {
+        askConfirm('ফাঁকা থেকে শুরু করবেন?', 'সব বিষয়, টাস্ক, স্ট্রিক ও আজকের ঘণ্টা ০ করে নতুন করে শুরু করতে চান?', () => {
+          state = {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            userName: state.userName,
+            streak: 0, lastStudyDate: '', studyTodayOffset: 0,
+            subjects: [], tasks: [], reminders: [], expandedChapters: {}, selectedSubjectId: 'all'
+          };
+          saveState(); renderAll(); showToast('নতুনভাবে শুরু হয়েছে!');
+        });
+        return;
+      }
+      const tModeBtn = e.target.closest('[data-timer-mode]');
+      if (tModeBtn) {
+        stopTimerLoop();
+        timerMode = tModeBtn.dataset.timerMode;
+        timerElapsedSec = 0;
+        timerRemainingSec = timerTotalSec;
+        renderAll(); return;
+      }
+      const tPresetBtn = e.target.closest('[data-timer-preset]');
+      if (tPresetBtn) {
+        stopTimerLoop();
+        timerPresetMins = Number(tPresetBtn.dataset.timerPreset);
+        timerTotalSec = timerPresetMins * 60;
+        timerRemainingSec = timerTotalSec;
+        timerElapsedSec = 0;
+        renderAll(); return;
+      }
+      if (e.target.closest('#timerStartPauseBtn')) {
+        if (timerRunning) pauseTimer(); else startTimer();
+        return;
+      }
+      if (e.target.closest('#timerResetBtn')) { resetTimer(); return; }
+      if (e.target.closest('#timerLogBtn')) { logTimerMinutes(); return; }
+      const repToggle = e.target.closest('[data-toggle-report]');
+      if (repToggle) {
+        const box = repToggle.closest('.accordion-item');
+        if (box) box.classList.toggle('open');
+        return;
+      }
+      if (e.target.closest('#liquidGlassSwitch')) {
+        state.liquidGlass = !state.liquidGlass;
+        document.body.classList.toggle('liquid-glass', !!state.liquidGlass);
+        saveState();
+        renderAll();
+        showToast(state.liquidGlass ? 'Liquid Glass চালু হয়েছে ✨' : 'Liquid Glass বন্ধ হয়েছে');
+        return;
+      }
+      if (e.target.closest('#saveGeminiKeyBtn')) {
+        state.geminiApiKey = (document.getElementById('geminiKeyInput').value || '').trim();
+        saveState();
+        showToast(state.geminiApiKey ? 'API Key সংরক্ষিত হয়েছে ✓' : 'API Key মুছে ফেলা হয়েছে');
+        return;
+      }
+      if (e.target.closest('#generateAiReportBtn')) {
+        const btn = e.target.closest('#generateAiReportBtn');
+        const orig = btn.innerHTML;
+        btn.disabled = true; btn.innerHTML = '⏳ তৈরি হচ্ছে...';
+        const summary = state.subjects.map(sub => {
+          const s = subjectStats(sub);
+          const chs = sub.chapters.map(c => `${c.name}: ${chapterStats(c).done}/${chapterStats(c).total} (${chapterStats(c).pct}%)`).join('; ');
+          return `${sub.name}: ${s.done}/${s.total} (${s.pct}%) [${chs}]`;
+        }).join('\n');
+        const prompt = `You are a supportive HSC study coach. Write a short, actionable Bengali study report (4-6 concise bullet points) based on this student's progress:\n${summary}\nHighlight weak areas below 70% first.`;
+        callGeminiAPI(prompt).then(txt => {
+          if (txt) { state.aiReportText = txt.trim(); saveState(); renderAll(); showToast('AI রিপোর্ট তৈরি হয়েছে ✨'); }
+        }).catch(() => showToast('AI রিপোর্ট আনতে সমস্যা হয়েছে — Key ও ইন্টারনেট চেক করো')).finally(() => {
+          btn.disabled = false; btn.innerHTML = orig;
+        });
+        return;
+      }
+      if (e.target.closest('#openAddMcqBtn')) {
+        const sel = document.getElementById('mcqSubSel');
+        sel.innerHTML = state.subjects.map(s => `<option value="${s.id}" ${examConfig.subjectId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+        document.getElementById('mcqQInput').value = '';
+        ['mcqOpt0','mcqOpt1','mcqOpt2','mcqOpt3','mcqExpInput'].forEach(id => { document.getElementById(id).value = ''; });
+        openModal('addMcqModal');
+        return;
+      }
+      if (e.target.closest('#startExamBtn')) {
+        const pool = getFilteredMcqs();
+        if (!pool.length) { showToast('কোনো প্রশ্ন পাওয়া যায়নি—প্রশ্ন যোগ করো বা AI ব্যবহার করো'); return; }
+        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, examConfig.count);
+        const sub = state.subjects.find(s => s.id === examConfig.subjectId);
+        const ch = sub ? sub.chapters.find(c => c.id === examConfig.chapterId) : null;
+        const tp = ch ? ch.topics.find(t => t.id === examConfig.topicId) : null;
+        const label = tp ? tp.title : ch ? ch.name : sub ? sub.name : 'সব বিষয়';
+        startMcqExamWith(shuffled, label);
+        return;
+      }
+      if (e.target.closest('#startAiExamBtn')) {
+        const btn = e.target.closest('#startAiExamBtn');
+        const orig = btn.innerHTML;
+        const sub = state.subjects.find(s => s.id === examConfig.subjectId);
+        const ch = sub ? sub.chapters.find(c => c.id === examConfig.chapterId) : null;
+        const tp = ch ? ch.topics.find(t => t.id === examConfig.topicId) : null;
+        const scopeLabel = tp ? `${sub.name} - ${ch.name} - ${tp.title}` : ch ? `${sub.name} - ${ch.name}` : sub ? sub.name : 'HSC Science (Physics, Chemistry, Biology, Math)';
+        btn.disabled = true; btn.innerHTML = '⏳ প্রশ্ন তৈরি হচ্ছে...';
+        const prompt = `Create ${examConfig.count} Bengali HSC-level MCQ questions on: "${scopeLabel}". Return ONLY valid JSON array (no markdown fences) with objects: {"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."} where ans is 0-3.`;
+        callGeminiAPI(prompt).then(txt => {
+          if (!txt) return;
+          const clean = txt.replace(/```json|```/g, '').trim();
+          const parsed = JSON.parse(clean);
+          if (Array.isArray(parsed) && parsed.length) {
+            startMcqExamWith(parsed, `AI: ${tp ? tp.title : ch ? ch.name : sub ? sub.name : 'সব বিষয়'}`);
+          } else showToast('সঠিক ফরম্যাটে প্রশ্ন পাওয়া যায়নি');
+        }).catch(() => showToast('AI প্রশ্ন তৈরি করা যায়নি — Key ও ইন্টারনেট চেক করো')).finally(() => {
+          btn.disabled = false; btn.innerHTML = orig;
+        });
+        return;
+      }
+      const optBtn = e.target.closest('[data-exam-opt]');
+      if (optBtn && activeExam && !activeExam.submitted) {
+        const [qi, oi] = optBtn.dataset.examOpt.split('::').map(Number);
+        activeExam.answers[qi] = oi;
+        renderAll();
+        return;
+      }
+      if (e.target.closest('#submitExamBtn')) { submitActiveExam(); return; }
+      if (e.target.closest('#exitExamBtn')) { stopExamClock(); activeExam = null; renderAll(); return; }
+      if (e.target.closest('#resetAllBtn')) {
+        askConfirm('রিসেট করবেন?', 'সব পরিবর্তন মুছে ডিফল্ট সিলেবাসে ফিরে যেতে চান?', () => {
+          state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          saveState(); renderAll(); showToast('ডিফল্ট ডেটা রিসেট হয়েছে');
+        });
+      }
+    });
+
+    document.addEventListener('change', e => {
+      const tcb = e.target.closest('[data-toggle-topic]');
+      if (tcb) {
+        const [subId, chId, tId] = tcb.dataset.toggleTopic.split('::');
+        const sub = state.subjects.find(s => s.id === subId);
+        const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+        const t = ch ? ch.topics.find(x => x.id === tId) : null;
+        if (!t) return;
+        t.done = tcb.checked;
+        if (t.done) recordStudyActivity();
+        saveState(); renderAll(); return;
+      }
+      if (e.target.id === 'customAlarmSoundInput' || e.target.id === 'customTimerSoundInput') {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const key = e.target.id === 'customAlarmSoundInput' ? 'custom_alarm_sound' : 'custom_timer_sound';
+        const reader = new FileReader();
+        reader.onload = async () => {
+          await saveSoundToIDB(key, String(reader.result));
+          showToast('নতুন সাউন্ড সেভ হয়েছে! “টেস্ট” বাটনে ক্লিক করে শুনতে পারো।');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+        return;
+      }
+      if (e.target.id === 'examSubSelect') { examConfig.subjectId = e.target.value; examConfig.chapterId = 'all'; examConfig.topicId = 'all'; renderAll(); return; }
+      if (e.target.id === 'examChSelect') { examConfig.chapterId = e.target.value; examConfig.topicId = 'all'; renderAll(); return; }
+      if (e.target.id === 'examTopicSelect') { examConfig.topicId = e.target.value; renderAll(); return; }
+      if (e.target.id === 'examCountSelect') { examConfig.count = Number(e.target.value); return; }
+      if (e.target.id === 'examMinsSelect') { examConfig.mins = Number(e.target.value); return; }
+      if (e.target.id === 'timerSubjectSelect') {
+        timerSubjectId = e.target.value; return;
+      }
+      const taskCb = e.target.closest('[data-toggle-task]');
+      if (taskCb) {
+        const tk = state.tasks.find(x => x.id === taskCb.dataset.toggleTask);
+        if (!tk) return;
+        tk.done = taskCb.checked;
+        if (tk.done) recordStudyActivity();
+        saveState(); renderAll();
+      }
+    });
+
+    document.addEventListener('submit', e => {
+      if (e.target.id === 'customTimerForm') {
+        e.preventDefault();
+        const m = Math.max(1, Math.min(180, Math.floor(Number(document.getElementById('customTimerMins').value || 25))));
+        stopTimerLoop();
+        timerPresetMins = m;
+        timerTotalSec = m * 60;
+        timerRemainingSec = timerTotalSec;
+        timerElapsedSec = 0;
+        renderAll();
+        showToast(`${fmtNum(m)} মিনিটের টাইমার সেট হয়েছে`);
+        return;
+      }
+      const form = e.target.closest('[data-add-topic-form]');
+      if (form) {
+        e.preventDefault();
+        const input = form.querySelector('input');
+        const title = input.value.trim();
+        if (!title) return;
+        const [subId, chId] = form.dataset.addTopicForm.split('::');
+        const sub = state.subjects.find(s => s.id === subId);
+        const ch = sub ? sub.chapters.find(c => c.id === chId) : null;
+        if (!ch) return;
+        ch.topics.push({ id: uid('t'), title, done: false });
+        state.expandedChapters[chId] = true;
+        saveState(); renderAll(); showToast('নতুন টপিক যোগ হয়েছে');
+      }
+    });
+
+    document.getElementById('openReminderBellBtn').addEventListener('click', () => {
+      document.getElementById('remDateInput').value = todayStr;
+      renderReminderList();
+      openModal('reminderModal');
+    });
+
+    document.getElementById('dismissAlarmBtn').addEventListener('click', () => {
+      stopAlarmSound();
+      document.getElementById('alarmBanner').classList.add('hidden');
+    });
+
+    document.getElementById('testChimeBtn').addEventListener('click', () => {
+      playChime();
+      showToast('অ্যালার্ম শব্দ টেস্ট করা হলো');
+    });
+
+    document.getElementById('requestNotifBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      try {
+        await Notification.requestPermission();
+        updateNotifStatusUI();
+        if (Notification.permission === 'granted') {
+          showToast('নোটিফিকেশন চালু হয়েছে!');
+        }
+      } catch (e) {}
+    });
+
+    document.getElementById('addReminderForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('remTitleInput').value.trim();
+      const date = document.getElementById('remDateInput').value || todayStr;
+      const time = document.getElementById('remTimeInput').value || '20:00';
+      const repeatDaily = document.getElementById('remRepeatDaily').checked;
+      if (!title) return;
+      state.reminders.push({ id: uid('rem'), title, date, time, repeatDaily, lastFired: '' });
+      saveState();
+      document.getElementById('remTitleInput').value = '';
+      renderReminderList();
+      showToast('রিমাইন্ডার সেট হয়েছে');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && Array.isArray(parsed.subjects)) {
+            state = mergeState(parsed);
+            saveState(); renderAll();
+            showToast('ব্যাকআপ সফলভাবে লোড হয়েছে!');
+          } else {
+            showToast('সঠিক ব্যাকআপ ফাইল নয়');
+          }
+        } catch (err) {
+          showToast('ফাইল পড়তে সমস্যা হয়েছে');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('openAddSubjectBtn').addEventListener('click', () => {
+      document.getElementById('newSubName').value = '';
+      document.getElementById('newSubChapter').value = '';
+      selectedIcon = 'book';
+      renderIconPicker();
+      openModal('addSubjectModal');
+    });
+
+    document.getElementById('toggleDigitsBtn').addEventListener('click', () => {
+      state.useBengaliDigits = !state.useBengaliDigits;
+      saveState(); renderAll();
+    });
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      const fn = confirmCallback;
+      confirmCallback = null;
+      closeModal('confirmModal');
+      if (fn) fn();
+    });
+
+    document.getElementById('addSubjectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('newSubName').value.trim();
+      const chName = document.getElementById('newSubChapter').value.trim();
+      if (!name) return;
+      const newSub = {
+        id: uid('sub'), name, icon: selectedIcon,
+        chapters: chName ? [{ id: uid('ch'), name: chName, topics: [] }] : []
+      };
+      state.subjects.push(newSub);
+      state.selectedSubjectId = newSub.id;
+      state.view = 'home';
+      saveState(); closeModal('addSubjectModal'); renderAll();
+      showToast(`“${name}” বিষয়টি যোগ হয়েছে`);
+    });
+
+    document.getElementById('addChapterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const subId = document.getElementById('targetSubId').value;
+      const chName = document.getElementById('newChName').value.trim();
+      const raw = document.getElementById('newChTopics').value;
+      const sub = state.subjects.find(s => s.id === subId);
+      if (!sub || !chName) return;
+      const topics = raw.split('\n').map(l => l.trim()).filter(Boolean).map(title => ({ id: uid('t'), title, done: false }));
+      const newCh = { id: uid('ch'), name: chName, topics };
+      sub.chapters.push(newCh);
+      state.expandedChapters[newCh.id] = true;
+      saveState(); closeModal('addChapterModal'); renderAll();
+      showToast(`“${chName}” অধ্যায়টি যোগ হয়েছে`);
+    });
+
+    document.getElementById('addTaskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) return;
+      state.tasks.push({
+        id: uid('tk'),
+        subjectId: document.getElementById('taskSubjectSelect').value,
+        title,
+        hours: Number(document.getElementById('taskHoursInput').value || 1),
+        scope: document.getElementById('taskScopeSelect').value,
+        priority: selectedPriority,
+        done: false
+      });
+      state.planScope = document.getElementById('taskScopeSelect').value;
+      saveState(); closeModal('addTaskModal'); renderAll();
+      showToast('নতুন টাস্ক যোগ হয়েছে');
+    });
+
+    document.getElementById('editStreakForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = Math.max(0, Math.floor(Number(document.getElementById('editStreakInput').value || 0)));
+      state.streak = val;
+      if (val === 0) state.lastStudyDate = '';
+      saveState(); closeModal('editStreakModal'); renderAll();
+      showToast('স্ট্রিক আপডেট হয়েছে');
+    });
+
+    document.getElementById('resetStreakZeroBtn').addEventListener('click', () => {
+      state.streak = 0; state.lastStudyDate = '';
+      saveState(); closeModal('editStreakModal'); renderAll();
+      showToast('স্ট্রিক ০-তে রিসেট হয়েছে');
+    });
+
+    document.getElementById('editTargetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      state.dailyGoalHours = Math.max(0.5, Number(document.getElementById('editGoalHoursInput').value || 6));
+      state.studyTodayOffset = Math.max(0, Number(document.getElementById('editTodayDoneInput').value || 0));
+      saveState(); closeModal('editTargetModal'); renderAll();
+      showToast('আজকের লক্ষ্য আপডেট হয়েছে');
+    });
+
+    document.getElementById('resetTodayHoursBtn').addEventListener('click', () => {
+      state.studyTodayOffset = 0;
+      state.tasks.forEach(t => { if (t.scope === 'today') t.done = false; });
+      saveState(); closeModal('editTargetModal'); renderAll();
+      showToast('আজকের পড়া ০ ঘণ্টা করা হয়েছে');
+    });
+
+    document.getElementById('editItemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('editItemInput').value.trim();
+      const fn = editItemCallback;
+      editItemCallback = null;
+      closeModal('editItemModal');
+      if (val && fn) fn(val);
+    });
+
+    function openDrawer() {
+      const d = document.getElementById('navDrawer');
+      const b = document.getElementById('navDrawerBackdrop');
+      if (b) b.classList.remove('hidden');
+      if (d) d.classList.remove('-translate-x-full');
+    }
+    function closeDrawer() {
+      const d = document.getElementById('navDrawer');
+      const b = document.getElementById('navDrawerBackdrop');
+      if (b) b.classList.add('hidden');
+      if (d) d.classList.add('-translate-x-full');
+    }
+    document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('navDrawerBackdrop').addEventListener('click', closeDrawer);
+    document.getElementById('drawerReminderBtn').addEventListener('click', () => {
+      closeDrawer();
+      document.getElementById('remDateInput').value = todayStr;
+      renderReminderList();
+      openModal('reminderModal');
+    });
+
+    document.getElementById('noteImageInput').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          activeNoteImages.push(dataUrl);
+        } catch (err) {}
+      }
+      renderNoteImagesPreview();
+      e.target.value = '';
+      showToast(`${fmtNum(files.length)}টি ছবি যোগ হয়েছে`);
+    });
+
+    document.getElementById('notesForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const val = document.getElementById('notesTextarea').value;
+      const imgs = [...activeNoteImages];
+      const fn = activeNoteSaver;
+      activeNoteSaver = null;
+      activeNoteImages = [];
+      closeModal('notesModal');
+      if (fn) fn(val, imgs);
+    });
+
+    document.getElementById('clearNoteBtn').addEventListener('click', () => {
+      const fn = activeNoteSaver;
+      activeNoteSaver = null;
+      activeNoteImages = [];
+      closeModal('notesModal');
+      if (fn) fn('', []);
+    });
+
+    document.getElementById('addMcqForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const subId = document.getElementById('mcqSubSel').value;
+      const newQ = {
+        id: uid('q'),
+        subjectId: subId,
+        chapterId: examConfig.chapterId !== 'all' ? examConfig.chapterId : '',
+        topicId: examConfig.topicId !== 'all' ? examConfig.topicId : '',
+        q: document.getElementById('mcqQInput').value.trim(),
+        opts: [0,1,2,3].map(i => document.getElementById('mcqOpt' + i).value.trim()),
+        ans: Number(document.getElementById('mcqAnsSel').value),
+        exp: document.getElementById('mcqExpInput').value.trim()
+      };
+      state.mcqBank = state.mcqBank || [];
+      state.mcqBank.push(newQ);
+      saveState();
+      closeModal('addMcqModal');
+      renderAll();
+      showToast('নতুন MCQ প্রশ্ন সেভ হয়েছে ✓');
+    });
+
+    // Init
+    renderIconPicker();
+    renderAll();
+    hydrateFromIDB();
+    setInterval(checkReminders, 5000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
